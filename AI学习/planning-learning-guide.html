@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light">
+<title>Planning｜让 Agent 学会拆解任务</title>
+<style>
+:root{
+  --ink:#20251f;--muted:#697268;--paper:#f5f3ec;--card:#fffefa;
+  --line:#dedfd5;--green:#315f4b;--green-soft:#e8efe9;
+  --amber:#a96d28;--amber-soft:#f7efe2;--blue:#416a8b;--blue-soft:#eaf0f5;
+  --purple:#75618d;--purple-soft:#f0ecf5;--shadow:0 12px 35px rgba(36,45,35,.07);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.8}
+a{color:var(--green);text-decoration:none}
+.shell{max-width:1120px;margin:auto;padding:0 28px}
+.hero{padding:76px 0 56px;background:
+radial-gradient(circle at 82% 18%,rgba(49,95,75,.12),transparent 28%),
+linear-gradient(135deg,#f8f6ef 0%,#eeeee5 100%);border-bottom:1px solid var(--line)}
+.kicker{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--green);font-weight:750}
+h1{font-family:Georgia,"Songti SC","SimSun",serif;font-size:clamp(42px,7vw,76px);line-height:1.08;letter-spacing:-.04em;margin:18px 0}
+.subtitle{font-size:19px;color:#586259;max-width:700px}
+.hero-meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px}
+.pill{border:1px solid #cbd3c9;border-radius:999px;padding:5px 12px;font-size:12px;color:#506154;background:rgba(255,255,255,.45)}
+.hero-art{margin-top:44px;background:#fffefa;border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:var(--shadow)}
+.hero-art svg{width:100%;height:auto;display:block}
+.layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:54px;padding-top:48px;padding-bottom:90px}
+.toc{position:sticky;top:24px;align-self:start;border-left:1px solid var(--line);padding:8px 0 8px 18px}
+.toc strong{font-size:11px;letter-spacing:.16em;color:var(--muted);display:block;margin-bottom:12px}
+.toc a{display:block;font-size:13px;color:#737b72;padding:5px 0}
+.toc a:hover{color:var(--green)}
+main{min-width:0}
+section{margin:0 0 64px;scroll-margin-top:24px}
+.eyebrow{font-size:11px;letter-spacing:.18em;color:var(--green);font-weight:800}
+h2{font-family:Georgia,"Songti SC","SimSun",serif;font-size:32px;line-height:1.3;margin:8px 0 18px;letter-spacing:-.02em}
+h3{font-size:18px;margin:26px 0 10px}
+p{margin:12px 0;color:#454d45}
+.lead{font-size:18px;color:#3d493f}
+.callout{border-left:3px solid var(--green);background:var(--green-soft);padding:17px 20px;border-radius:0 12px 12px 0;margin:22px 0}
+.callout strong{color:var(--green)}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:22px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:18px;box-shadow:0 4px 16px rgba(30,40,30,.025)}
+.card .num{font-size:11px;letter-spacing:.15em;color:var(--muted);font-weight:800}
+.card h3{margin:7px 0 4px}
+.card p{font-size:14px;margin:5px 0 0}
+.tag{display:inline-block;font-size:11px;padding:3px 8px;border-radius:6px;background:var(--green-soft);color:var(--green);font-weight:700}
+.diagram{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin:22px 0;overflow:hidden}
+.diagram svg{width:100%;height:auto;display:block}
+.caption{font-size:12px;color:var(--muted);text-align:center;margin-top:10px}
+.steps{display:grid;gap:10px;margin:20px 0}
+.step{display:grid;grid-template-columns:44px 1fr;gap:13px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.stepno{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--green-soft);color:var(--green);font-weight:800}
+.step strong{display:block;margin-bottom:2px}
+.step p{font-size:14px;margin:0}
+table{width:100%;border-collapse:collapse;margin:18px 0;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:14px}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#eeefe8;color:#536052;font-size:12px;letter-spacing:.04em}
+tr:last-child td{border-bottom:0}
+pre{background:#202923;color:#e7eee7;border-radius:14px;padding:20px;overflow:auto;font-size:13px;line-height:1.7;box-shadow:var(--shadow)}
+code{font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+.inline-code{background:#e9ece5;padding:2px 5px;border-radius:5px;font-size:.9em}
+.note{font-size:13px;color:var(--muted)}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.compare{padding:18px;border-radius:14px;border:1px solid var(--line);background:var(--card)}
+.compare h3{margin:0 0 8px}
+.compare.bad{border-top:3px solid #b77b53}
+.compare.good{border-top:3px solid var(--green)}
+.simulator{border:1px solid var(--line);background:var(--card);border-radius:18px;padding:22px;margin:24px 0;box-shadow:var(--shadow)}
+.sim-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.progress{display:flex;gap:5px;margin:16px 0 22px}
+.progress span{height:5px;flex:1;background:#e5e7df;border-radius:9px}
+.progress span.active{background:var(--green)}
+.sim-label{font-size:11px;letter-spacing:.16em;color:var(--green);font-weight:800}
+.sim-title{font:26px Georgia,"Songti SC",serif;margin:5px 0 12px}
+.sim-block{padding:14px 16px;border-radius:10px;margin:10px 0}
+.sim-block.action{background:var(--amber-soft)}
+.sim-block.result{background:var(--green-soft)}
+.sim-block small{display:block;color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.08em;margin-bottom:3px}
+.sim-controls{display:flex;gap:10px;margin-top:18px}
+button{border:1px solid var(--green);background:var(--green);color:white;padding:10px 18px;border-radius:9px;font-size:13px;font-weight:700;cursor:pointer}
+button.secondary{background:transparent;color:var(--green)}
+button:disabled{opacity:.35;cursor:not-allowed}
+.loop-list{counter-reset:item;display:grid;gap:10px}
+.loop-item{display:flex;gap:12px;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.loop-item b{color:var(--green);min-width:112px}
+.plan-board{background:#fffefa;border:1px dashed var(--line);border-radius:10px;padding:12px 16px;margin:12px 0;font-size:13.5px;line-height:2.1}
+.plan-board .st{display:inline-block;width:22px;text-align:center;font-weight:800}
+.footer{background:#e9e9df;border-top:1px solid var(--line);padding:30px 0;color:#697268;font-size:12px}
+@media(max-width:800px){.layout{grid-template-columns:1fr;gap:20px}.toc{position:static;display:flex;gap:12px;overflow:auto;border-left:0;border-bottom:1px solid var(--line);padding:0 0 12px}.toc strong{display:none}.toc a{white-space:nowrap}.cards,.two-col{grid-template-columns:1fr}.hero{padding-top:48px}.shell{padding:0 18px}}
+@media print{body{background:white}.toc,.sim-controls{display:none}.layout{display:block}.hero{padding:30px 0}.card,.diagram,.simulator{break-inside:avoid;box-shadow:none}section{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="shell">
+    <div class="kicker">AI Agent · Fundamental Concepts / 04</div>
+    <h1>Planning</h1>
+    <div class="subtitle">从“一步一步摸着走”到“先画路线图再出发”<br>理解 Agent 如何把大目标拆成小步骤，执行受阻时又如何修改计划。</div>
+    <div class="hero-meta"><span class="pill">入门教程</span><span class="pill">适合 Go 开发者</span><span class="pill">约 20 分钟</span><span class="pill">离线可读</span></div>
+    <div class="hero-art">
+      <svg viewBox="0 0 900 210" role="img" aria-label="Planning 四阶段示意图">
+        <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6" fill="none" stroke="#8b998d" stroke-width="1.2"/></marker></defs>
+        <path d="M210 83 H270 M420 83 H480 M630 83 H690" stroke="#8b998d" stroke-width="1.6" marker-end="url(#arrow)"/>
+        <path d="M765 130 C765 190 135 190 135 130" fill="none" stroke="#8b998d" stroke-width="1.6" stroke-dasharray="5 5" marker-end="url(#arrow)"/>
+        <g><rect x="35" y="35" width="175" height="95" rx="14" fill="#e8efe9" stroke="#c9d8cc"/><text x="122" y="72" text-anchor="middle" font-size="13" fill="#315f4b" font-weight="700">01 · GOAL</text><text x="122" y="99" text-anchor="middle" font-size="20" fill="#20251f">定目标</text></g>
+        <g><rect x="270" y="35" width="150" height="95" rx="14" fill="#f7efe2" stroke="#e5d4b9"/><text x="345" y="72" text-anchor="middle" font-size="13" fill="#a96d28" font-weight="700">02 · DECOMPOSE</text><text x="345" y="99" text-anchor="middle" font-size="20" fill="#20251f">拆步骤</text></g>
+        <g><rect x="480" y="35" width="150" height="95" rx="14" fill="#eaf0f5" stroke="#cbd8e2"/><text x="555" y="72" text-anchor="middle" font-size="13" fill="#416a8b" font-weight="700">03 · EXECUTE</text><text x="555" y="99" text-anchor="middle" font-size="20" fill="#20251f">逐步执行</text></g>
+        <g><rect x="690" y="35" width="175" height="95" rx="14" fill="#f0ecf5" stroke="#d8cde4"/><text x="777" y="72" text-anchor="middle" font-size="13" fill="#75618d" font-weight="700">04 · REPLAN</text><text x="777" y="99" text-anchor="middle" font-size="20" fill="#20251f">调整计划</text></g>
+        <text x="450" y="202" text-anchor="middle" font-size="12" fill="#697268">执行中发现偏差，回到计划做局部修改，再继续——而不是硬着头皮跑到底</text>
+      </svg>
+    </div>
+  </div>
+</header>
+
+<div class="shell layout">
+<nav class="toc" aria-label="目录">
+  <strong>CONTENTS</strong>
+  <a href="#s1">01 先理解是什么</a><a href="#s2">02 计划长什么样</a><a href="#s3">03 两种工作方式</a><a href="#s4">04 产出好计划</a><a href="#s5">05 完整案例</a><a href="#s6">06 依赖与并行</a><a href="#s7">07 何时重规划</a><a href="#s8">08 Go 实现骨架</a><a href="#s9">09 知识路径</a><a href="#sim">动手模拟</a><a href="#quiz">自测一下</a>
+</nav>
+
+<main>
+<section id="s1">
+  <div class="eyebrow">01 / THE BIG IDEA</div>
+  <h2>先理解：为什么 Loop 还不够，还要 Planning？</h2>
+  <p class="lead">小任务可以“走一步看一步”；大任务也这样，Agent 很容易原地打转——Planning 就是让它开工之前，先想清楚“分几步、先做哪步、怎么算做完”。</p>
+  <p>装修房子的时候，没有人今天想到刷墙就去刷墙。正常的做法是先定工序：先水电，再瓦工，再木工，最后油漆——因为后一道工序依赖前一道，返工的代价远高于提前想清楚。Agent 做复杂任务也是同一个道理。</p>
+  <div class="two-col">
+    <div class="compare bad"><h3>没有计划：走一步看一步</h3><p>让 Agent 排查“订单服务响应变慢”。它一轮一轮地试：查了下日志，又去查数据库，回头又查了一次日志……方向来回变，同样的调用重复出现，15 轮预算花完，还没结论。</p><span class="tag">容易迷路</span></div>
+    <div class="compare good"><h3>先出计划：列清单再干活</h3><p>Agent 先把任务拆成五步：确认现象 → 收集日志 → 查慢查询 → 定位可疑接口 → 输出结论。每步做完就标记状态，进度看得见，人也审得出问题在哪一步。</p><span class="tag">路线清晰</span></div>
+  </div>
+  <div class="callout"><strong>一句话记忆：</strong>Planning 就是让 Agent 在动手之前，把“要做什么、先做哪个、怎么算做完”先写成一份可以检查的清单。Loop 负责“怎么转”，Planning 负责“往哪走”。</div>
+</section>
+
+<section id="s2">
+  <div class="eyebrow">02 / ANATOMY OF A PLAN</div>
+  <h2>一份合格的计划，长什么样？</h2>
+  <p>不是所有“步骤列表”都叫计划。一份能交给 Agent 执行的计划，至少有四个要素：</p>
+  <div class="cards">
+    <div class="card"><div class="num">01 · GOAL</div><h3>目标</h3><p>一句话说清最终要什么，最好带验收口径，比如“产出一份迁移清单”。</p></div>
+    <div class="card"><div class="num">02 · STEP</div><h3>步骤</h3><p>每个步骤只做一件事，粒度到“一次工具调用能完成”为宜。</p></div>
+    <div class="card"><div class="num">03 · DEPENDS</div><h3>依赖</h3><p>标明哪步必须等哪步完成，没有依赖关系的步骤可以并行。</p></div>
+    <div class="card"><div class="num">04 · DONE</div><h3>完成标准</h3><p>每步写清“怎么算成功”，让执行结果可以被客观判断。</p></div>
+  </div>
+  <p>用 Go 的结构体来表示，大概是这个样子：</p>
+<pre><code>type StepStatus string
+
+const (
+    Pending StepStatus = "pending" // 未开始
+    Running StepStatus = "running" // 执行中
+    Done    StepStatus = "done"    // 已完成
+    Failed  StepStatus = "failed"  // 失败
+    Skipped StepStatus = "skipped" // 被跳过
+)
+
+type Step struct {
+    ID          string     // 步骤编号，如 s1、s2
+    Description string     // 这一步做什么
+    DependsOn   []string   // 依赖哪些步骤
+    SuccessRule string     // 怎么判断这步成功了
+    Status      StepStatus
+}
+
+type Plan struct {
+    Goal  string
+    Steps []Step
+}</code></pre>
+  <p class="note">这是教学伪代码。真实项目里通常还会有每步的工具选择、重试策略、超时和审批标记，这些在第 08 节展开。</p>
+  <div class="callout"><strong>计划是给谁看的？</strong>给人看——方便审查和叫停；也给 Agent 自己看——每一步执行前，它都能对照计划知道“我现在在哪、下一步是什么”。</div>
+</section>
+
+<section id="s3">
+  <div class="eyebrow">03 / TWO WAYS TO WORK</div>
+  <h2>先计划后执行，还是边走边想？</h2>
+  <p>你已经在第 01 篇见过 ReAct：想到一步做一步，做完看结果再想下一步。加上 Planning 之后，业界常见的是另外两种做法：</p>
+  <table><thead><tr><th>方式</th><th>思路</th><th>优点</th><th>代价</th></tr></thead><tbody>
+    <tr><td><strong>ReAct</strong><br>边走边想</td><td>每轮先想再动，用观察结果决定下一步。</td><td>灵活，能应对意外，适合探索型任务。</td><td>每轮都要调用一次模型；方向容易来回变；总轮数不可预估。</td></tr>
+    <tr><td><strong>Plan-and-Execute</strong><br>先计划后执行</td><td>先让模型产出完整计划，再按步骤执行，必要时中途改计划。</td><td>总览清晰，可提前审查，执行阶段不用每轮都“重新想”。</td><td>开局多花一次“规划”调用；计划错了影响全局，需要配合重规划。</td></tr>
+    <tr><td><strong>ReWOO</strong><br>计划时不看结果</td><td>一次性列出所有步骤（含参数预估），执行阶段不再咨询模型，最后统一总结。</td><td>省 token、速度快，适合流程确定的批量任务。</td><td>最不灵活：中途出意外无法自动调整，除非重新规划。</td></tr>
+  </tbody></table>
+  <p>不是三选一。成熟的 Agent 常常是“先出一份粗计划 + 执行中小幅调整”：比纯 ReAct 有方向感，比 ReWOO 有纠偏能力。</p>
+  <div class="callout"><strong>怎么选：</strong>探索型任务（排查故障、开放调研）适合边走边想；确定性任务（批量迁移、数据整理、按流程发布）适合先出完整计划，再让每一步可验证、可重试。</div>
+</section>
+
+<section id="s4">
+  <div class="eyebrow">04 / WRITE GOOD PROMPTS</div>
+  <h2>怎么让模型产出一份好计划？</h2>
+  <p>计划不是模型“自觉”生成的，而是要你在系统提示词里明确要求。四条最基本的要求：</p>
+  <div class="steps">
+    <div class="step"><div class="stepno">1</div><div><strong>先计划，后执行</strong><p>要求模型先输出完整计划，经确认（人工或自动）再开始执行第一步。</p></div></div>
+    <div class="step"><div class="stepno">2</div><div><strong>每步单一职责</strong><p>一个步骤只做一件事，粒度控制在“一次工具调用或一小段工作”。</p></div></div>
+    <div class="step"><div class="stepno">3</div><div><strong>写明输入与产出</strong><p>每步说清楚：需要什么信息、调用什么工具、产出什么东西。</p></div></div>
+    <div class="step"><div class="stepno">4</div><div><strong>给出完成标准</strong><p>每步附带“怎么算成功”，失败时才知道是这步的问题还是计划的问题。</p></div></div>
+  </div>
+  <h3>四种最常见的坏计划</h3>
+  <table><thead><tr><th>坏计划</th><th>问题在哪</th><th>改成什么样</th></tr></thead><tbody>
+    <tr><td>太粗：“把系统迁移到 Go”</td><td>一个步骤里塞了整个项目，没法执行也没法验证。</td><td>“梳理现有接口清单 → 挑一个无依赖接口 → 重写 → 对比测试”。</td></tr>
+    <tr><td>太细：一行代码一个步骤</td><td>步骤数量爆炸，规划本身就把 token 花光了。</td><td>合并成一个“实现核心函数”步骤，细节留给执行阶段。</td></tr>
+    <tr><td>把猜测当步骤：“找到根因”</td><td>“找到根因”是愿望不是动作，模型无法执行。</td><td>换成可执行动作：“查询错误日志，列出最近 1 小时的异常”。</td></tr>
+    <tr><td>没有完成标准</td><td>每步“做没做完”全凭模型自己说了算，失败无法归因。</td><td>补上客观标准：“拿到近 1 小时日志列表且非空，即算成功”。</td></tr>
+  </tbody></table>
+  <div class="callout"><strong>好计划的最小检验：</strong>把计划拿给一个完全不了解背景的同事看，他不追问任何问题，就知道每一步该干什么、怎么算干完了。这个检验对模型同样成立。</div>
+</section>
+
+<section id="s5">
+  <div class="eyebrow">05 / A REALISTIC EXAMPLE</div>
+  <h2>完整案例：把一个 PHP 订单接口迁移到 Go</h2>
+  <p>任务：“把 PHP 写的订单快速下单接口迁移到 Go。”Agent 结合项目情况，先生成四步计划：</p>
+  <table><thead><tr><th>步骤</th><th>内容</th><th>完成标准</th></tr></thead><tbody>
+    <tr><td>1. 梳理现有逻辑</td><td>读 PHP 接口代码，列出输入、输出、依赖的内部服务。</td><td>产出一份依赖清单，人工确认。</td></tr>
+    <tr><td>2. 用 Go 重写</td><td>按 go-zero 分层实现同样的业务逻辑。</td><td>编译通过，单测覆盖主要分支。</td></tr>
+    <tr><td>3. 双端对比测试</td><td>同一批请求分别打到新旧接口，逐字段比对响应。</td><td>关键结果一致率 100%。</td></tr>
+    <tr><td>4. 灰度切流</td><td>按流量比例切换，观察监控与错误日志。</td><td>观察期内错误率不高于旧接口。</td></tr>
+  </tbody></table>
+  <p>前两步顺利完成。执行第 3 步时出现意外：两边的运费计算结果对不上。此时有三种选择——硬着头皮继续切流（危险）、宣布任务失败（过早）、<strong>重规划</strong>（正确）：插入一个新步骤“排查运费差异原因”，把第 4 步的依赖改成“新步骤完成”，再继续执行。</p>
+  <p>排查发现：PHP 侧运费规则来自一个内部 RPC 服务，Go 侧的 mock 数据没有覆盖“跨省加价”规则。修正 mock、重跑对比，一致率达到 100%，才进入灰度。</p>
+  <div class="callout"><strong>工程上的提醒：</strong>计划执行到一半发现前提错了，不是失败；发现前提错了还硬跑到底，才是失败。重规划是 Planning 的正常组成部分，不是异常分支。</div>
+</section>
+
+<section id="s6">
+  <div class="eyebrow">06 / DEPENDENCIES &amp; PARALLEL</div>
+  <h2>步骤依赖：哪些能并行，哪些必须排队？</h2>
+  <p>计划里的步骤不是天生排队的。没有依赖关系的步骤可以并行执行，能显著缩短总耗时；有依赖的步骤必须等前置步骤完成。用依赖图表达最直观：</p>
+  <div class="diagram">
+    <svg viewBox="0 0 760 250" role="img" aria-label="步骤依赖图示例">
+      <defs><marker id="arr2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="none" stroke="#7d8a7e" stroke-width="1.4"/></marker></defs>
+      <rect x="280" y="12" width="200" height="46" rx="11" fill="#e8efe9" stroke="#c9d8cc"/><text x="380" y="41" text-anchor="middle" font-size="14" fill="#20251f">S1 · 梳理现有逻辑</text>
+      <path d="M330 58 V96" stroke="#7d8a7e" stroke-width="1.5" marker-end="url(#arr2)"/>
+      <path d="M430 58 V96" stroke="#7d8a7e" stroke-width="1.5" marker-end="url(#arr2)"/>
+      <rect x="180" y="100" width="200" height="46" rx="11" fill="#f7efe2" stroke="#e5d4b9"/><text x="280" y="129" text-anchor="middle" font-size="14" fill="#20251f">S2 · 重写业务逻辑</text>
+      <rect x="380" y="100" width="200" height="46" rx="11" fill="#f7efe2" stroke="#e5d4b9"/><text x="480" y="129" text-anchor="middle" font-size="14" fill="#20251f">S3 · 准备测试数据</text>
+      <text x="640" y="129" font-size="12" fill="#697268">可并行</text>
+      <path d="M280 146 V190" stroke="#7d8a7e" stroke-width="1.5" marker-end="url(#arr2)"/>
+      <path d="M480 146 V190" stroke="#7d8a7e" stroke-width="1.5" marker-end="url(#arr2)"/>
+      <rect x="280" y="194" width="200" height="46" rx="11" fill="#eaf0f5" stroke="#cbd8e2"/><text x="380" y="223" text-anchor="middle" font-size="14" fill="#20251f">S4 · 双端对比测试</text>
+      <text x="110" y="223" font-size="12" fill="#697268">S2、S3 都完成才轮到它</text>
+    </svg>
+    <div class="caption">S2 与 S3 互不依赖，可以并行；S4 同时依赖 S2 和 S3，必须都完成才能开始。</div>
+  </div>
+  <p>落在 Go 里，调度逻辑的核心只有一句话：每轮挑出“依赖全部完成”的步骤去执行。</p>
+<pre><code>// ReadySteps 挑出当前可以执行的步骤：状态是 pending，且依赖都已完成
+func ReadySteps(p *Plan) []*Step {
+    var ready []*Step
+    for i := range p.Steps {
+        s := &amp;p.Steps[i]
+        if s.Status != Pending {
+            continue
+        }
+        ok := true
+        for _, dep := range s.DependsOn {
+            if findStep(p, dep).Status != Done {
+                ok = false
+                break
+            }
+        }
+        if ok {
+            ready = append(ready, s)
+        }
+    }
+    return ready
+}</code></pre>
+  <p>并行执行可以用 <code class="inline-code">errgroup</code>：每个就绪步骤开一个 goroutine，任何一步失败就整体取消本轮。</p>
+<pre><code>g, gctx := errgroup.WithContext(ctx)
+for _, s := range ReadySteps(plan) {
+    s := s
+    g.Go(func() error {
+        return runner.RunStep(gctx, s)
+    })
+}
+err := g.Wait() // 全部完成（或有一步失败）后，再算下一轮</code></pre>
+  <div class="callout"><strong>初学建议：</strong>并行能省时间，但会让日志交错、错误归因变难。先把串行版写稳，再考虑并行——这与写普通后端服务的思路一致。</div>
+</section>
+
+<section id="s7">
+  <div class="eyebrow">07 / WHEN TO REPLAN</div>
+  <h2>什么时候应该重规划？</h2>
+  <p>计划赶不上变化很正常。问题是要有明确的触发条件，而不是让模型“感觉不对就推倒重来”。常见触发条件：</p>
+  <table><thead><tr><th>触发条件</th><th>例子</th></tr></thead><tbody>
+    <tr><td>步骤失败</td><td>对比测试的一致率只有 95%，达不到完成标准。</td></tr>
+    <tr><td>观察与预期不符</td><td>计划假设只有本地依赖，实际发现还依赖一个内部 RPC 服务。</td></tr>
+    <tr><td>发现计划有缺口</td><td>执行中才意识到缺少“准备测试数据”这一步。</td></tr>
+    <tr><td>目标或环境变化</td><td>用户补充了新要求；或上游接口临时变更。</td></tr>
+    <tr><td>预算或时间不够</td><td>剩余轮数或 token 预算撑不完全部步骤，需要砍掉低优先级步骤。</td></tr>
+  </tbody></table>
+  <p>触发之后怎么改？优先<strong>局部修补</strong>：插入、替换或删除个别步骤，更新依赖关系；只有当前提整体错了，才推倒重来。两种做法的差别：</p>
+  <div class="two-col">
+    <div class="compare good"><h3>局部修补（优先）</h3><p>保留已完成步骤的成果，只改出问题的部分：插入“排查运费差异”，把灰度的依赖指向它。已完成的工作不浪费，上下文里的事实继续有效。</p><span class="tag">改动小</span></div>
+    <div class="compare bad"><h3>推倒重来（慎用）</h3><p>重新生成整个计划。之前查到的信息如果没被带进新计划，Agent 会把查过的事再查一遍，token 和时间双倍消耗。</p><span class="tag">代价大</span></div>
+  </div>
+  <div class="callout"><strong>一定要记日志：</strong>每次重规划都应记录“触发原因 + 改了什么”。跑完复盘时，这些记录就是判断 Agent 行为是否可靠的第一手材料。</div>
+</section>
+
+<section id="s8">
+  <div class="eyebrow">08 / BUILD WITH GO</div>
+  <h2>用 Go 实现时，应该怎样拆分？</h2>
+  <p>在第 01 篇的 Agent Loop 骨架之上，Planning 主要增加三个角色：规划器、计划存储和重规划器。</p>
+  <table><thead><tr><th>模块</th><th>职责</th></tr></thead><tbody>
+    <tr><td><code>Planner</code></td><td>调用模型，把目标转成结构化计划（步骤、依赖、完成标准）。</td></tr>
+    <tr><td><code>PlanStore</code></td><td>保存计划与每步状态，记录每次变更（谁、为什么、改了什么）。</td></tr>
+    <tr><td><code>Executor</code></td><td>按依赖挑出就绪步骤，串行或并行调度执行。</td></tr>
+    <tr><td><code>StepRunner</code></td><td>执行单个步骤：组装上下文、调用工具、按完成标准判定结果。</td></tr>
+    <tr><td><code>Replanner</code></td><td>在触发条件满足时，带着“原因 + 已知事实”请求模型修改计划。</td></tr>
+    <tr><td><code>ApprovalManager</code></td><td>高风险步骤（切流、删数据、改配置）执行前等待人工确认。</td></tr>
+  </tbody></table>
+  <p>把主流程串起来，大概是：</p>
+<pre><code>func (r *Runner) Run(ctx context.Context, goal string) (*Plan, error) {
+    // 1. 规划：目标 -&gt; 结构化计划
+    plan, err := r.Planner.Make(ctx, goal)
+    if err != nil {
+        return nil, err
+    }
+    r.Store.Save(plan)
+
+    for {
+        // 2. 挑出依赖已满足的就绪步骤
+        ready := ReadySteps(plan)
+        if len(ready) == 0 {
+            break // 全部完成（或被跳过），退出
+        }
+
+        // 3. 执行就绪步骤，判定每步成功 / 失败
+        // 4. 失败或预期不符时，交给 Replanner 局部修改计划
+        // 5. 每轮检查：总轮数、总超时、预算、人工审批点
+        ...
+    }
+    return plan, nil
+}</code></pre>
+  <p class="note">同样是教学伪代码：省略了并发调度、失败重试、步骤级超时和审批挂起等细节，但主干就是“规划 → 循环执行就绪步骤 → 必要时改计划”。</p>
+  <div class="callout"><strong>安全底线：</strong>计划里应显式体现审批点。凡是切流、删数据、改生产配置的步骤，不管它排在第几步，都必须“人工确认后才置为 running”。计划是可以给人审的，这正是 Planning 相比纯 Loop 的一大优势。</div>
+</section>
+
+<section id="s9">
+  <div class="eyebrow">09 / LEARNING PATH</div>
+  <h2>学完 Planning，下一步学什么？</h2>
+  <p>前三篇加上本篇，你已经凑齐了单 Agent 的四块基石。按这个顺序继续推进：</p>
+  <div class="steps">
+    <div class="step"><div class="stepno">01</div><div><strong><a href="agent-loop-learning-guide.html">Agent Loop</a></strong><p>理解思考、行动、观察和停止机制。</p></div></div>
+    <div class="step"><div class="stepno">02</div><div><strong><a href="tool-calling-learning-guide.html">Tool Calling</a></strong><p>让模型真正调用 Go 函数、文件系统和数据库。</p></div></div>
+    <div class="step"><div class="stepno">03</div><div><strong><a href="context-management-learning-guide.html">Context Management</a></strong><p>管理消息历史、工具结果、上下文长度与压缩。</p></div></div>
+    <div class="step"><div class="stepno">04</div><div><strong>Planning</strong><p>把复杂目标拆解为步骤，处理依赖与重规划。<span class="tag">本节</span></p></div></div>
+    <div class="step"><div class="stepno">05</div><div><strong><a href="reflection-learning-guide.html">Reflection</a></strong><p>检查结果、识别错误、决定是否重试或修正。</p></div></div>
+    <div class="step"><div class="stepno">06</div><div><strong><a href="multi-agent-learning-guide.html">Multi-Agent</a></strong><p>理解多个 Agent 的分工、协作与结果汇总。</p></div></div>
+    <div class="step"><div class="stepno">07</div><div><strong><a href="agent-runtime-learning-guide.html">Agent Runtime</a></strong><p>把以上能力组合成可运行、可观测、可控的 Go Agent。</p></div></div>
+  </div>
+</section>
+
+<section id="sim">
+  <div class="eyebrow">INTERACTIVE WALKTHROUGH</div>
+  <h2>动手模拟：看着一个计划被打断</h2>
+  <p>点击“下一轮”，观察一个四步计划如何被执行、被打断、又被局部修改。重点留意：重规划时，已完成的步骤成果被保留了下来。</p>
+  <div class="simulator" id="simBox">
+    <div class="sim-head"><span class="sim-label" id="simLabel">ROUND 01 / 05</span><span class="tag" id="simCount">第 1 / 5 轮</span></div>
+    <div class="progress" id="simProgress"><span class="active"></span><span></span><span></span><span></span><span></span></div>
+    <div class="sim-title" id="simTitle">生成初始计划</div>
+    <div class="plan-board" id="planBoard"></div>
+    <div class="sim-block action"><small>本轮做了什么</small><div id="simAction"></div></div>
+    <div class="sim-block result"><small>观察到什么</small><div id="simResult"></div></div>
+    <div class="sim-controls"><button class="secondary" id="prevBtn" type="button" disabled>上一轮</button><button id="nextBtn" type="button">下一轮</button><button class="secondary" id="resetBtn" type="button">重新开始</button></div>
+  </div>
+</section>
+
+<section id="quiz">
+  <div class="eyebrow">CHECK YOUR UNDERSTANDING</div>
+  <h2>自测一下：你真的理解了吗？</h2>
+  <p>选择答案后点击“检查答案”，看看是否掌握了本节的关键概念。</p>
+  <div class="simulator" id="quizBox">
+    <div class="sim-label">QUESTION 01 / 03</div>
+    <div class="sim-title" id="qTitle">Planning 最核心的价值是什么？</div>
+    <div id="options"></div>
+    <div class="sim-controls"><button id="checkBtn" type="button">检查答案</button><button class="secondary" id="nextBtn2" type="button" disabled>下一题</button></div>
+    <p id="feedback" class="note" aria-live="polite"></p>
+  </div>
+</section>
+
+<section>
+  <div class="callout">
+    <strong>本节最后记住这句话：</strong><br>
+    Planning 不会让 Agent 变得更聪明，但能让它少走弯路。把目标拆成可验证的小步骤，标清依赖，写明完成标准；执行受阻时局部修改计划，而不是硬着头皮跑到底。计划既是给 Agent 自己看的路标，也是给人审查和把关的依据。
+  </div>
+</section>
+</main>
+</div>
+<footer class="footer"><div class="shell">AI Agent 学习知识库 · Fundamental Concepts 04<br>本资料为入门教学内容，代码片段用于解释架构思想，落地时请结合所使用模型的 API 协议实现。</div></footer>
+<script>
+const rounds=[
+ {label:"ROUND 01 · PLAN",title:"生成初始计划",
+  plan:[
+   {t:"梳理 PHP 接口的输入、输出和依赖",st:"todo"},
+   {t:"用 Go 重写同样的业务逻辑",st:"todo"},
+   {t:"双端对比测试：同请求比对响应",st:"todo"},
+   {t:"灰度切流并观察监控",st:"todo"}],
+  action:"把迁移任务交给 Planner，模型读完任务描述，产出一份四步计划：梳理 → 重写 → 对比 → 灰度。",
+  result:"计划已入库，全部步骤为 pending 状态。S3 依赖 S2，S4 依赖 S3，S1 无前置依赖，最先执行。"},
+ {label:"ROUND 02 · EXECUTE",title:"执行第 1 步：梳理现有逻辑",
+  plan:[
+   {t:"梳理 PHP 接口的输入、输出和依赖",st:"done"},
+   {t:"用 Go 重写同样的业务逻辑",st:"doing"},
+   {t:"双端对比测试：同请求比对响应",st:"todo"},
+   {t:"灰度切流并观察监控",st:"todo"}],
+  action:"Agent 读取 PHP 接口代码，整理出参数、返回值和依赖清单；第 1 步达到完成标准（清单产出），标记 done，进入第 2 步。",
+  result:"第 2 步执行中。目前一切符合预期，无需修改计划。"},
+ {label:"ROUND 03 · SURPRISE",title:"第 3 步失败，观察与预期不符",
+  plan:[
+   {t:"梳理 PHP 接口的输入、输出和依赖",st:"done"},
+   {t:"用 Go 重写同样的业务逻辑",st:"done"},
+   {t:"双端对比测试：同请求比对响应",st:"failed"},
+   {t:"灰度切流并观察监控",st:"todo"}],
+  action:"第 2 步完成。对比测试发现跨省订单的运费两边对不上，一致率 95%，低于 100% 的完成标准，第 3 步标记 failed。",
+  result:"触发重规划条件：步骤失败。此时绝不能进入灰度（S4 被挡住），也不能直接宣布整个任务失败。"},
+ {label:"ROUND 04 · REPLAN",title:"局部修改计划，插入一个新步骤",
+  plan:[
+   {t:"梳理 PHP 接口的输入、输出和依赖",st:"done"},
+   {t:"用 Go 重写同样的业务逻辑",st:"done"},
+   {t:"排查运费差异：对比两侧计算规则",st:"doing"},
+   {t:"双端对比测试：同请求比对响应",st:"todo"},
+   {t:"灰度切流并观察监控",st:"todo"}],
+  action:"Replanner 读取失败原因和已完成成果，插入新步骤“排查运费差异”，让对比测试依赖这个新步骤。已完成的两步原样保留。",
+  result:"排查发现：Go 侧测试数据没覆盖“跨省加价”规则。修正后重跑对比，一致率恢复 100%。注意：计划变了，但没推倒重来。"},
+ {label:"ROUND 05 · DONE",title:"按新计划走完，任务完成",
+  plan:[
+   {t:"梳理 PHP 接口的输入、输出和依赖",st:"done"},
+   {t:"用 Go 重写同样的业务逻辑",st:"done"},
+   {t:"排查运费差异：对比两侧计算规则",st:"done"},
+   {t:"双端对比测试：同请求比对响应",st:"done"},
+   {t:"灰度切流并观察监控",st:"done"}],
+  action:"对比测试通过后进入灰度，观察期内错误率与旧接口持平，第 5 步达到完成标准。",
+  result:"全部步骤 done，计划执行完毕，输出迁移报告。复盘时应能看到：一次 failed、一次 replan，以及当时的触发原因。"}
+];
+let ri=0;
+const $=id=>document.getElementById(id);
+const marks={done:["✓","#315f4b"],doing:["▶","#a96d28"],todo:["○","#697268"],failed:["✗","#b77b53"]};
+function renderRound(){
+ const r=rounds[ri];
+ $("simLabel").textContent=r.label;
+ $("simCount").textContent=`第 ${ri+1} / ${rounds.length} 轮`;
+ $("simTitle").textContent=r.title;
+ $("planBoard").innerHTML=r.plan.map(s=>{const m=marks[s.st];return `<div><span class="st" style="color:${m[1]}">${m[0]}</span> ${s.t}</div>`}).join("");
+ $("simAction").textContent=r.action;
+ $("simResult").textContent=r.result;
+ document.querySelectorAll("#simProgress span").forEach((el,i)=>el.classList.toggle("active",i<=ri));
+ $("prevBtn").disabled=ri===0;$("nextBtn").disabled=ri===rounds.length-1;
+}
+$("prevBtn").addEventListener("click",()=>{ri--;renderRound()});
+$("nextBtn").addEventListener("click",()=>{ri++;renderRound()});
+$("resetBtn").addEventListener("click",()=>{ri=0;renderRound()});
+renderRound();
+const quiz=[
+ {q:"Planning 最核心的价值是什么？",opts:["让模型单次回答更长的内容","把复杂目标拆成可执行、可验证的步骤，减少盲目试错","让 Agent 不再需要工具"],a:1,why:"正确。Planning 把“要做什么、先做哪个、怎么算做完”提前想清楚，让执行有方向、结果可检查。"},
+ {q:"Plan-and-Execute 相比纯 ReAct 的一个主要优势是什么？",opts:["回答更有创意","可以先审查完整计划、执行阶段不必每轮重新决策","完全不需要上下文管理"],a:1,why:"正确。先出完整计划便于人工审查，执行阶段省去每轮反复决策；代价是计划出错时需要配合重规划。"},
+ {q:"步骤失败后，比较合理的做法是什么？",opts:["硬着头皮执行下一步","把整个计划推倒重来","触发重规划，带着原因和已知事实局部修改计划"],a:2,why:"正确。局部修补能保留已完成步骤的成果；硬跑很危险，推倒重来则浪费 token 和时间。"}
+];
+let qi=0,selected=-1;
+function renderQuiz(){
+ const q=quiz[qi];$("qTitle").textContent=q.q;$("options").innerHTML="";
+ $("feedback").textContent="";$("checkBtn").disabled=false;$("nextBtn2").disabled=true;selected=-1;
+ document.querySelector("#quizBox .sim-label").textContent=`QUESTION ${String(qi+1).padStart(2,"0")} / 03`;
+ q.opts.forEach((o,i)=>{const label=document.createElement("label");label.style.cssText="display:flex;gap:10px;align-items:center;padding:10px 12px;margin:8px 0;border:1px solid var(--line);border-radius:9px;cursor:pointer;background:#fffefa;font-size:14px";
+ const radio=document.createElement("input");radio.type="radio";radio.name="answer";radio.value=i;radio.addEventListener("change",()=>selected=i);label.append(radio,document.createTextNode(o));$("options").append(label)});
+}
+$("checkBtn").addEventListener("click",()=>{if(selected<0){$("feedback").textContent="请先选择一个答案。";return}const q=quiz[qi];$("feedback").textContent=(selected===q.a?"回答正确。":"这题还需要再想一想。")+q.why;$("checkBtn").disabled=true;$("nextBtn2").disabled=false});
+$("nextBtn2").addEventListener("click",()=>{qi=(qi+1)%quiz.length;renderQuiz()});
+renderQuiz();
+</script>
+</body>
+</html>

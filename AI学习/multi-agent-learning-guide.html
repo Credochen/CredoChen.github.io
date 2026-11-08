@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light">
+<title>Multi-Agent｜让多个智能体分工协作</title>
+<style>
+:root{
+  --ink:#20251f;--muted:#697268;--paper:#f5f3ec;--card:#fffefa;
+  --line:#dedfd5;--green:#315f4b;--green-soft:#e8efe9;
+  --amber:#a96d28;--amber-soft:#f7efe2;--blue:#416a8b;--blue-soft:#eaf0f5;
+  --purple:#75618d;--purple-soft:#f0ecf5;--shadow:0 12px 35px rgba(36,45,35,.07);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.8}
+a{color:var(--green);text-decoration:none}
+.shell{max-width:1120px;margin:auto;padding:0 28px}
+.hero{padding:76px 0 56px;background:
+radial-gradient(circle at 82% 18%,rgba(49,95,75,.12),transparent 28%),
+linear-gradient(135deg,#f8f6ef 0%,#eeeee5 100%);border-bottom:1px solid var(--line)}
+.kicker{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--green);font-weight:750}
+h1{font-family:Georgia,"Songti SC","SimSun",serif;font-size:clamp(42px,7vw,76px);line-height:1.08;letter-spacing:-.04em;margin:18px 0}
+.subtitle{font-size:19px;color:#586259;max-width:700px}
+.hero-meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px}
+.pill{border:1px solid #cbd3c9;border-radius:999px;padding:5px 12px;font-size:12px;color:#506154;background:rgba(255,255,255,.45)}
+.hero-art{margin-top:44px;background:#fffefa;border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:var(--shadow)}
+.hero-art svg{width:100%;height:auto;display:block}
+.layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:54px;padding-top:48px;padding-bottom:90px}
+.toc{position:sticky;top:24px;align-self:start;border-left:1px solid var(--line);padding:8px 0 8px 18px}
+.toc strong{font-size:11px;letter-spacing:.16em;color:var(--muted);display:block;margin-bottom:12px}
+.toc a{display:block;font-size:13px;color:#737b72;padding:5px 0}
+.toc a:hover{color:var(--green)}
+main{min-width:0}
+section{margin:0 0 64px;scroll-margin-top:24px}
+.eyebrow{font-size:11px;letter-spacing:.18em;color:var(--green);font-weight:800}
+h2{font-family:Georgia,"Songti SC","SimSun",serif;font-size:32px;line-height:1.3;margin:8px 0 18px;letter-spacing:-.02em}
+h3{font-size:18px;margin:26px 0 10px}
+p{margin:12px 0;color:#454d45}
+.lead{font-size:18px;color:#3d493f}
+.callout{border-left:3px solid var(--green);background:var(--green-soft);padding:17px 20px;border-radius:0 12px 12px 0;margin:22px 0}
+.callout strong{color:var(--green)}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:22px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:18px;box-shadow:0 4px 16px rgba(30,40,30,.025)}
+.card .num{font-size:11px;letter-spacing:.15em;color:var(--muted);font-weight:800}
+.card h3{margin:7px 0 4px}
+.card p{font-size:14px;margin:5px 0 0}
+.tag{display:inline-block;font-size:11px;padding:3px 8px;border-radius:6px;background:var(--green-soft);color:var(--green);font-weight:700}
+.diagram{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin:22px 0;overflow:hidden}
+.diagram svg{width:100%;height:auto;display:block}
+.caption{font-size:12px;color:var(--muted);text-align:center;margin-top:10px}
+.steps{display:grid;gap:10px;margin:20px 0}
+.step{display:grid;grid-template-columns:44px 1fr;gap:13px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.stepno{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--green-soft);color:var(--green);font-weight:800}
+.step strong{display:block;margin-bottom:2px}
+.step p{font-size:14px;margin:0}
+table{width:100%;border-collapse:collapse;margin:18px 0;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:14px}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#eeefe8;color:#536052;font-size:12px;letter-spacing:.04em}
+tr:last-child td{border-bottom:0}
+pre{background:#202923;color:#e7eee7;border-radius:14px;padding:20px;overflow:auto;font-size:13px;line-height:1.7;box-shadow:var(--shadow)}
+code{font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+.inline-code{background:#e9ece5;padding:2px 5px;border-radius:5px;font-size:.9em}
+.note{font-size:13px;color:var(--muted)}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.compare{padding:18px;border-radius:14px;border:1px solid var(--line);background:var(--card)}
+.compare h3{margin:0 0 8px}
+.compare.bad{border-top:3px solid #b77b53}
+.compare.good{border-top:3px solid var(--green)}
+.simulator{border:1px solid var(--line);background:var(--card);border-radius:18px;padding:22px;margin:24px 0;box-shadow:var(--shadow)}
+.sim-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.progress{display:flex;gap:5px;margin:16px 0 22px}
+.progress span{height:5px;flex:1;background:#e5e7df;border-radius:9px}
+.progress span.active{background:var(--green)}
+.sim-label{font-size:11px;letter-spacing:.16em;color:var(--green);font-weight:800}
+.sim-title{font:26px Georgia,"Songti SC",serif;margin:5px 0 12px}
+.sim-block{padding:14px 16px;border-radius:10px;margin:10px 0}
+.sim-block.action{background:var(--amber-soft)}
+.sim-block.result{background:var(--green-soft)}
+.sim-block small{display:block;color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.08em;margin-bottom:3px}
+.sim-controls{display:flex;gap:10px;margin-top:18px}
+button{border:1px solid var(--green);background:var(--green);color:white;padding:10px 18px;border-radius:9px;font-size:13px;font-weight:700;cursor:pointer}
+button.secondary{background:transparent;color:var(--green)}
+button:disabled{opacity:.35;cursor:not-allowed}
+.loop-list{counter-reset:item;display:grid;gap:10px}
+.loop-item{display:flex;gap:12px;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.loop-item b{color:var(--green);min-width:112px}
+.plan-board{background:#fffefa;border:1px dashed var(--line);border-radius:10px;padding:12px 16px;margin:12px 0;font-size:13.5px;line-height:2.1}
+.plan-board .st{display:inline-block;width:22px;text-align:center;font-weight:800}
+.footer{background:#e9e9df;border-top:1px solid var(--line);padding:30px 0;color:#697268;font-size:12px}
+@media(max-width:800px){.layout{grid-template-columns:1fr;gap:20px}.toc{position:static;display:flex;gap:12px;overflow:auto;border-left:0;border-bottom:1px solid var(--line);padding:0 0 12px}.toc strong{display:none}.toc a{white-space:nowrap}.cards,.two-col{grid-template-columns:1fr}.hero{padding-top:48px}.shell{padding:0 18px}}
+@media print{body{background:white}.toc,.sim-controls{display:none}.layout{display:block}.hero{padding:30px 0}.card,.diagram,.simulator{break-inside:avoid;box-shadow:none}section{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="shell">
+    <div class="kicker">AI Agent · Fundamental Concepts / 06</div>
+    <h1>Multi-Agent</h1>
+    <div class="subtitle">从“一个人全包”到“各司其职再汇总”<br>理解多个 Agent 如何分工、交接、汇总，以及什么时候根本不需要它。</div>
+    <div class="hero-meta"><span class="pill">进阶教程</span><span class="pill">适合 Go 开发者</span><span class="pill">约 25 分钟</span><span class="pill">离线可读</span></div>
+    <div class="hero-art">
+      <svg viewBox="0 0 900 210" role="img" aria-label="Multi-Agent 四阶段示意图">
+        <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6" fill="none" stroke="#8b998d" stroke-width="1.2"/></marker></defs>
+        <path d="M210 83 H270 M420 83 H480 M630 83 H690" stroke="#8b998d" stroke-width="1.6" marker-end="url(#arrow)"/>
+        <path d="M765 130 C765 190 135 190 135 130" fill="none" stroke="#8b998d" stroke-width="1.6" stroke-dasharray="5 5" marker-end="url(#arrow)"/>
+        <g><rect x="35" y="35" width="175" height="95" rx="14" fill="#e8efe9" stroke="#c9d8cc"/><text x="122" y="72" text-anchor="middle" font-size="13" fill="#315f4b" font-weight="700">01 · DECOMPOSE</text><text x="122" y="99" text-anchor="middle" font-size="20" fill="#20251f">拆职责</text></g>
+        <g><rect x="270" y="35" width="150" height="95" rx="14" fill="#f7efe2" stroke="#e5d4b9"/><text x="345" y="72" text-anchor="middle" font-size="13" fill="#a96d28" font-weight="700">02 · DELEGATE</text><text x="345" y="99" text-anchor="middle" font-size="20" fill="#20251f">分派</text></g>
+        <g><rect x="480" y="35" width="150" height="95" rx="14" fill="#eaf0f5" stroke="#cbd8e2"/><text x="555" y="72" text-anchor="middle" font-size="13" fill="#416a8b" font-weight="700">03 · EXECUTE</text><text x="555" y="99" text-anchor="middle" font-size="20" fill="#20251f">各自执行</text></g>
+        <g><rect x="690" y="35" width="175" height="95" rx="14" fill="#f0ecf5" stroke="#d8cde4"/><text x="777" y="72" text-anchor="middle" font-size="13" fill="#75618d" font-weight="700">04 · AGGREGATE</text><text x="777" y="99" text-anchor="middle" font-size="20" fill="#20251f">汇总仲裁</text></g>
+        <text x="450" y="202" text-anchor="middle" font-size="12" fill="#697268">某个子任务失败时，由编排者带着“已知事实”退回重做——而不是让下游硬着脚步继续</text>
+      </svg>
+    </div>
+  </div>
+</header>
+
+<div class="shell layout">
+<nav class="toc" aria-label="目录">
+  <strong>CONTENTS</strong>
+  <a href="#s1">01 先理解是什么</a><a href="#s2">02 三个基本要素</a><a href="#s3">03 什么时候真的需要</a><a href="#s4">04 通信与交接</a><a href="#s5">05 完整案例</a><a href="#s6">06 汇总与冲突</a><a href="#s7">07 失控风险与对策</a><a href="#s8">08 Go 实现骨架</a><a href="#s9">09 知识路径</a><a href="#sim">动手模拟</a><a href="#quiz">自测一下</a>
+</nav>
+
+<main>
+<section id="s1">
+  <div class="eyebrow">01 / THE BIG IDEA</div>
+  <h2>先理解：为什么一个 Agent 不够用？</h2>
+  <p class="lead">单 Agent 什么都能干，直到它什么都干不好：上下文越塞越满、提示词里塞了十几种角色的要求、一个工具报错把整个任务的思路带偏。Multi-Agent 就是把“一个全能实习生”换成“一个带班的项目组”。</p>
+  <p>想象一家小票务公司：一个人同时接客服电话、对账、管库存——每件事都会做一点，每件事都容易出错。正常做法是分工：客服、财务、仓管各司其职，最后由一个人汇总协调。Agent 也一样：每个“子 Agent”拥有<strong>自己的系统提示词、自己的工具集、自己的上下文</strong>，只对自己的职责负责。</p>
+  <div class="two-col">
+    <div class="compare bad"><h3>单 Agent 全包</h3><p>一个提示词里同时写“你是代码专家、测试专家、文档专家”。三种要求互相干扰；上下文里塞满三个任务的中间产物；一个环节的报错日志污染其他环节的判断。</p><span class="tag">互相干扰</span></div>
+    <div class="compare good"><h3>多 Agent 分工</h3><p>迁移 Agent 只看代码和依赖清单；测试 Agent 只看对比结果；审查 Agent 只看证据链。上下文干净、职责单一，谁的环节出问题一眼可查。</p><span class="tag">各司其职</span></div>
+  </div>
+  <div class="callout"><strong>一句话记忆：</strong>Multi-Agent 的本质不是“多雇几个人”，而是<strong>按职责切分上下文</strong>——每个子 Agent 的工作记忆里，只有它干自己那件事需要的信息。</div>
+</section>
+
+<section id="s2">
+  <div class="eyebrow">02 / THREE INGREDIENTS</div>
+  <h2>Multi-Agent 的三个基本要素</h2>
+  <p>不管叫什么名字（orchestrator、swarm、crew），拆开都是这三样：</p>
+  <div class="cards">
+    <div class="card"><div class="num">01 · ROLE</div><h3>角色</h3><p>一组“系统提示词 + 工具白名单 + 独立上下文”。角色定义了这个 Agent 是谁、能干什么。</p></div>
+    <div class="card"><div class="num">02 · MESSAGE</div><h3>通信</h3><p>Agent 之间靠结构化消息交接任务，不共享“脑海”——彼此只看到对方发来的东西。</p></div>
+    <div class="card"><div class="num">03 · ORCHESTRATOR</div><h3>编排者</h3><p>决定谁先谁后、何时并行、结果怎么合并、失败退给谁。它自己通常不干具体活。</p></div>
+    <div class="card"><div class="num">+ · TOPOLOGY</div><h3>常见拓扑</h3><p>流水线（A→B→C）、编排者-执行者（星形）、辩论互审（环形）、按能力转接（handoff）。</p></div>
+  </div>
+  <div class="diagram">
+    <svg viewBox="0 0 760 260" role="img" aria-label="编排者-执行者拓扑示例">
+      <defs><marker id="arr2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="none" stroke="#7d8a7e" stroke-width="1.4"/></marker></defs>
+      <rect x="280" y="14" width="200" height="48" rx="11" fill="#f0ecf5" stroke="#d8cde4"/><text x="380" y="44" text-anchor="middle" font-size="14" fill="#20251f">Orchestrator · 编排者</text>
+      <path d="M310 62 V96" stroke="#7d8a7e" stroke-width="1.5" marker-end="url(#arr2)"/>
+      <path d="M380 62 V96" stroke="#7d8a7e" stroke-width="1.5" marker-end="url(#arr2)"/>
+      <path d="M450 62 V96" stroke="#7d8a7e" stroke-width="1.5" marker-end="url(#arr2)"/>
+      <rect x="170" y="100" width="180" height="48" rx="11" fill="#f7efe2" stroke="#e5d4b9"/><text x="260" y="130" text-anchor="middle" font-size="14" fill="#20251f">迁移 Agent × 3</text>
+      <rect x="370" y="100" width="180" height="48" rx="11" fill="#eaf0f5" stroke="#cbd8e2"/><text x="460" y="130" text-anchor="middle" font-size="14" fill="#20251f">测试 Agent</text>
+      <rect x="530" y="100" width="180" height="48" rx="11" fill="#e8efe9" stroke="#c9d8cc"/><text x="620" y="130" text-anchor="middle" font-size="14" fill="#20251f">审查 Agent</text>
+      <text x="140" y="130" font-size="12" fill="#697268">可并行</text>
+      <path d="M260 148 V204 H280" stroke="#7d8a7e" stroke-width="1.5" marker-end="url(#arr2)"/>
+      <path d="M460 148 V204" stroke="#7d8a7e" stroke-width="1.5" marker-end="url(#arr2)"/>
+      <path d="M620 148 V204 H600" stroke="#7d8a7e" stroke-width="1.5" marker-end="url(#arr2)"/>
+      <rect x="280" y="206" width="320" height="44" rx="11" fill="#fffefa" stroke="#dedfd5" stroke-dasharray="5 4"/><text x="440" y="233" text-anchor="middle" font-size="13" fill="#20251f">汇总：进度 · 风险清单 · 最终报告</text>
+    </svg>
+    <div class="caption">星形拓扑：编排者分派与收集；虚线框是它最终对外交出的汇总产物。</div>
+  </div>
+</section>
+
+<section id="s3">
+  <div class="eyebrow">03 / DO YOU REALLY NEED IT</div>
+  <h2>什么时候真的需要多 Agent？</h2>
+  <p>多 Agent 是<strong>放大器</strong>：它把好的架构放大，也把坏的架构放大。先过这三问，两个以上“是”再考虑拆：</p>
+  <div class="steps">
+    <div class="step"><div class="stepno">1</div><div><strong>职责真的不同吗？</strong><p>子任务需要明显不同的系统提示词和工具白名单（写代码 vs 跑测试 vs 核对证据），而不是同一件事切成几段。</p></div></div>
+    <div class="step"><div class="stepno">2</div><div><strong>上下文互相污染吗？</strong><p>单 Agent 的上下文里，A 任务的中间产物已经明显干扰 B 任务的判断（比如两万行日志挤走了系统提示词）。</p></div></div>
+    <div class="step"><div class="stepno">3</div><div><strong>能并行或需要隔离吗？</strong><p>子任务彼此独立可并行；或者一个子任务失败需要干净地重做，不想拖着别的任务的历史。</p></div></div>
+  </div>
+  <h3>常见的错误拆分</h3>
+  <table><thead><tr><th>错误拆法</th><th>为什么错</th></tr></thead><tbody>
+    <tr><td>“写代码 Agent” + “写代码的另一个 Agent”</td><td>角色没有差异，只是把一次任务拆成两次请求，费用翻倍、质量不变。</td></tr>
+    <tr><td>把规划的每一步都做成一个 Agent</td><td>步骤 ≠ 角色。串行步骤用第 04 篇的 Planning 就够了，不需要 Agent 间通信的开销。</td></tr>
+    <tr><td>上来就“客服+销售+技术支持”三人组</td><td>先用单 Agent + 明确工具把流程跑通，遇到真实的职责冲突再拆，拆分点是有依据的。</td></tr>
+  </tbody></table>
+  <div class="callout"><strong>经验法则：</strong>Multi-Agent 解决的是“职责与上下文”问题，不是“能力”问题。一个 Agent 干不好的事，五个一模一样的 Agent 一样干不好。</div>
+</section>
+
+<section id="s4">
+  <div class="eyebrow">04 / HANDOFF</div>
+  <h2>通信与交接：Agent 之间到底传什么？</h2>
+  <p>子 Agent 之间<strong>不共享记忆</strong>。A 知道的一切，B 只能通过交接消息看到。所以交接质量直接决定协作质量：</p>
+  <div class="two-col">
+    <div class="compare bad"><h3>坏的交接：倒聊天记录</h3><p>“这是我和用户聊的全部 80 条消息，你自己看着办。”B 要在一堆无关信息里猜重点，token 花了，重点丢了。</p><span class="tag">信息倾倒</span></div>
+    <div class="compare good"><h3>好的交接：结构化任务单</h3><p>目标、约束、已有成果、验收标准，四项齐全。B 拿到就能开工，不需要追问 A。</p><span class="tag">任务单交接</span></div>
+  </div>
+  <p>一张合格的“任务单”长这样：</p>
+<pre><code>type Handoff struct {
+    Goal        string   // 要达成什么（一句话 + 验收口径）
+    Constraints []string // 红线：不许改生产配置、预算 20 轮
+    Inputs      []string // 已有成果：依赖清单、代码位置、已知差异
+    Acceptance  string   // 怎么算完成：对比一致率 100%
+    TraceID     string   // 串联整条链路的追踪号
+}</code></pre>
+  <p>最后那个 <code class="inline-code">TraceID</code> 别省：排查“三个 Agent 各自都说自己没错”的问题时，靠它把每条日志串回同一次任务。</p>
+  <div class="callout"><strong>检验标准：</strong>把任务单发给一个完全不知情的同事（或另一个模型实例），他不追问就能开工——和第 04 篇检验计划的标准是同一个。</div>
+</section>
+
+<section id="s5">
+  <div class="eyebrow">05 / A REALISTIC EXAMPLE</div>
+  <h2>完整案例：批量迁移三个 PHP 接口到 Go</h2>
+  <p>任务：“把订单模块的三个 PHP 接口迁移到 Go。”Orchestrator 把它拆成一个星形结构：三个迁移 Agent（角色相同、上下文独立）并行开工，一个测试 Agent 做对比验收，一个审查 Agent 复核证据链。</p>
+  <table><thead><tr><th>角色</th><th>系统提示词要点</th><th>工具白名单</th></tr></thead><tbody>
+    <tr><td>迁移 Agent</td><td>只负责把指定接口从 PHP 重写为 Go，不许动别的模块。</td><td>读代码、写文件、编译</td></tr>
+    <tr><td>测试 Agent</td><td>只负责双端对比，报告事实（一致 / 不一致），不负责修。</td><td>构造请求、调用新旧接口、比对</td></tr>
+    <tr><td>审查 Agent</td><td>只负责核对证据：结论是否都有出处，事实与推测是否分栏。</td><td>读日志、读对比结果</td></tr>
+  </tbody></table>
+  <p>执行中出了插曲：3 号接口（快速下单）双端对比发现运费不一致。注意各角色的反应——这正是分工的价值：</p>
+  <div class="loop-list">
+    <div class="loop-item"><b>测试 Agent</b><span>报告事实：“3 号接口运费字段不一致，差异 1 元，其余字段一致。”不猜原因，不试图修。</span></div>
+    <div class="loop-item"><b>Orchestrator</b><span>判定该子任务未过验收，把“已知差异”写进任务单，退回 3 号迁移 Agent 重做；1、2 号不受影响，继续走审查。</span></div>
+    <div class="loop-item"><b>迁移 Agent</b><span>带着“运费差异 1 元”的线索定位：PHP 侧调用了一个运费 RPC，Go 侧漏了跨省加价规则。修复，交回测试。</span></div>
+    <div class="loop-item"><b>审查 Agent</b><span>复核三个接口的证据链：结论均有出处，1 号接口的一处推测已显式标注“待人工确认”。</span></div>
+  </div>
+  <p>注意 Orchestrator 全程<strong>没有亲自修过一行代码</strong>——它只做分派、验收、退回和汇总。这与人类项目里“带班的不下场干活”是同一个道理。</p>
+  <div class="callout"><strong>和前几篇的呼应：</strong>每个子 Agent 内部仍然是“Loop + Planning + Reflection”的那套机制；Multi-Agent 改变的是外层结构，而不是每个 Agent 的内部原理。</div>
+</section>
+
+<section id="s6">
+  <div class="eyebrow">06 / AGGREGATE &amp; CONFLICT</div>
+  <h2>汇总与冲突：不是把答案抄到一起</h2>
+  <p>子 Agent 各自交卷之后，Orchestrator 要做的是“合成判断”，不是“复制粘贴”。最容易翻车的两个地方：</p>
+  <h3>1. 汇总者是翻译官，不是复读机</h3>
+  <p>三个子报告各说各话时，直接拼接会得到一份前后矛盾的文档。汇总者要消解重复、统一口径、标出分歧，输出一份“读的人不用再看原始报告”的结论。</p>
+  <h3>2. 结论冲突时怎么仲裁</h3>
+  <table><thead><tr><th>冲突类型</th><th>处理办法</th></tr></thead><tbody>
+    <tr><td>事实层冲突（数字对不上）</td><td>不看谁的口气自信，重新跑一次验证工具，用结果说话。</td></tr>
+    <tr><td>判断层冲突（一个说安全一个说危险）</td><td>升级人工，附上双方证据；高风险决策不靠第三个模型投票。</td></tr>
+    <tr><td>同一个任务两个结论</td><td>检查交接是否走样——多数“冲突”其实是中途信息丢失导致的各说各话。</td></tr>
+  </tbody></table>
+  <div class="callout"><strong>一条底线：</strong>涉及生产环境、资金、数据删除的分歧，永远升级人工。多 Agent 投票解决的是“谁记得对”，解决不了“该不该做”。</div>
+</section>
+
+<section id="s7">
+  <div class="eyebrow">07 / FAILURE MODES</div>
+  <h2>失控风险与对策</h2>
+  <p>多 Agent 把系统复杂度乘了一个系数。四类最常见的事故和对策：</p>
+  <table><thead><tr><th>风险</th><th>表现</th><th>对策</th></tr></thead><tbody>
+    <tr><td>成本倍数</td><td>5 个 Agent 各跑 15 轮，token 是单 Agent 的数倍。</td><td>每个子 Agent 单独设轮数与 token 上限；编排者可中断最贵的分支。</td></tr>
+    <tr><td>错误级联</td><td>上游交接里一个错误假设，被下游三个 Agent 当事实放大。</td><td>交接必带证据出处；下游发现输入可疑时有权“拒收”并上报。</td></tr>
+    <tr><td>责任不清</td><td>结果错了，每个 Agent 的日志都“看起来没错”。</td><td>TraceID 串全链路；任务单记录谁交的、谁验收的、依据什么。</td></tr>
+    <tr><td>死循环互踢</td><td>Agent A 说“这是 B 的错”，B 重做后原样退回 A，来回打乒乓。</td><td>同一任务单的退回次数设上限，超限直接升级人工。</td></tr>
+  </tbody></table>
+  <p class="note">这些对策没有一个是“更聪明的模型”能替代的——全是工程约束，和单 Agent 里的停止条件、审批点一个性质。</p>
+</section>
+
+<section id="s8">
+  <div class="eyebrow">08 / BUILD WITH GO</div>
+  <h2>用 Go 实现时，应该怎样拆分？</h2>
+  <p>好消息：前五篇的所有零件照用，多 Agent 主要增加“角色定义 + 编排循环”。核心数据结构：</p>
+<pre><code>type Role struct {
+    Name         string
+    SystemPrompt string      // 你是谁、只负责什么
+    Tools        []string    // 工具白名单
+}
+
+type SubAgent struct {
+    Role    Role
+    Loop    *Agent        // 复用第 01 篇的 Agent Loop
+    Context *ContextManager // 每个子 Agent 独立上下文
+}
+
+type TaskResult struct {
+    TraceID  string
+    Agent   string
+    Handoff Handoff
+    Passed  bool
+    Summary string
+}</code></pre>
+  <p>编排循环的主干——分派、并行收集、验收、退回：</p>
+<pre><code>func (o *Orchestrator) Run(ctx context.Context, goal string) (*Report, error) {
+    tasks := o.split(goal) // 拆职责，各生成一张任务单
+
+    g, gctx := errgroup.WithContext(ctx)
+    results := make(chan TaskResult, len(tasks))
+
+    for _, t := range tasks {
+        t := t
+        agent := o.pool.Pick(t.Role) // 按角色取子 Agent
+        g.Go(func() error {
+            summary, err := agent.Loop.Run(gctx, t.ToPrompt())
+            results <- TaskResult{
+                TraceID: t.TraceID, Agent: t.Role.Name,
+                Passed: err == nil &amp;&amp; o.accept(t, summary),
+                Summary: summary,
+            }
+            return nil // 子任务失败不取消其他分支，由编排者决定
+        })
+    }
+    _ = g.Wait()
+    close(results)
+
+    // 未过验收的任务：带着已知事实退回重做，超过上限升级人工
+    // 全部结束后：审查 Agent 复核证据链，再合成最终报告
+    return o.aggregate(collect(results))
+}</code></pre>
+  <p class="note">省略了任务单重试上限、子 Agent 的独立预算与审批点。注意一个细节：每个子 Agent 一个独立的 <code class="inline-code">ContextManager</code>，这是“职责切分上下文”的落地位置。</p>
+  <div class="callout"><strong>先跑通单 Agent，再加编排层。</strong>多 Agent 出问题时，你至少要能确定“是子 Agent 内部错了，还是交接丢了信息”——没有前五篇的日志与验收基础，多 Agent 只会把混沌乘以 N。</div>
+</section>
+
+<section id="s9">
+  <div class="eyebrow">09 / LEARNING PATH</div>
+  <h2>学完 Multi-Agent，下一步学什么？</h2>
+  <p>到本篇为止，概念层全部讲完。最后一块拼图是把它们装进一个可运行的整体：</p>
+  <div class="steps">
+    <div class="step"><div class="stepno">01</div><div><strong><a href="agent-loop-learning-guide.html">Agent Loop</a></strong><p>理解思考、行动、观察和停止机制。</p></div></div>
+    <div class="step"><div class="stepno">02</div><div><strong><a href="tool-calling-learning-guide.html">Tool Calling</a></strong><p>让模型真正调用 Go 函数、文件系统和数据库。</p></div></div>
+    <div class="step"><div class="stepno">03</div><div><strong><a href="context-management-learning-guide.html">Context Management</a></strong><p>管理消息历史、工具结果、上下文长度与压缩。</p></div></div>
+    <div class="step"><div class="stepno">04</div><div><strong><a href="planning-learning-guide.html">Planning</a></strong><p>把复杂目标拆解为步骤，处理依赖与重规划。</p></div></div>
+    <div class="step"><div class="stepno">05</div><div><strong><a href="reflection-learning-guide.html">Reflection</a></strong><p>检查结果、识别错误、决定重试、修正或上报。</p></div></div>
+    <div class="step"><div class="stepno">06</div><div><strong>Multi-Agent</strong><p>按职责切分角色与上下文，编排、交接、汇总仲裁。<span class="tag">本节</span></p></div></div>
+    <div class="step"><div class="stepno">07</div><div><strong><a href="agent-runtime-learning-guide.html">Agent Runtime</a></strong><p>把以上能力组合成可运行、可观测、可控的 Go Agent。</p></div></div>
+  </div>
+</section>
+
+<section id="sim">
+  <div class="eyebrow">INTERACTIVE WALKTHROUGH</div>
+  <h2>动手模拟：三个接口的批量迁移</h2>
+  <p>点击“下一轮”，看编排者如何分派、并行执行、验收、退回、汇总。重点留意：3 号接口失败时，1、2 号完全不受影响。</p>
+  <div class="simulator" id="simBox">
+    <div class="sim-head"><span class="sim-label" id="simLabel">ROUND 01 / 06</span><span class="tag" id="simCount">第 1 / 6 轮</span></div>
+    <div class="progress" id="simProgress"><span class="active"></span><span></span><span></span><span></span><span></span><span></span></div>
+    <div class="sim-title" id="simTitle">编排者拆解任务</div>
+    <div class="plan-board" id="planBoard"></div>
+    <div class="sim-block action"><small>本轮做了什么</small><div id="simAction"></div></div>
+    <div class="sim-block result"><small>观察到什么</small><div id="simResult"></div></div>
+    <div class="sim-controls"><button class="secondary" id="prevBtn" type="button" disabled>上一轮</button><button id="nextBtn" type="button">下一轮</button><button class="secondary" id="resetBtn" type="button">重新开始</button></div>
+  </div>
+</section>
+
+<section id="quiz">
+  <div class="eyebrow">CHECK YOUR UNDERSTANDING</div>
+  <h2>自测一下：你真的理解了吗？</h2>
+  <p>选择答案后点击“检查答案”，看看是否掌握了本节的关键概念。</p>
+  <div class="simulator" id="quizBox">
+    <div class="sim-label">QUESTION 01 / 03</div>
+    <div class="sim-title" id="qTitle">引入 Multi-Agent 最正当的理由是什么？</div>
+    <div id="options"></div>
+    <div class="sim-controls"><button id="checkBtn" type="button">检查答案</button><button class="secondary" id="nextBtn2" type="button" disabled>下一题</button></div>
+    <p id="feedback" class="note" aria-live="polite"></p>
+  </div>
+</section>
+
+<section>
+  <div class="callout">
+    <strong>本节最后记住这句话：</strong><br>
+    Multi-Agent 的本质是按职责切分上下文：角色各配一套提示词、工具白名单和独立记忆，用结构化任务单交接，由编排者分派、验收、仲裁、汇总。先问“职责和上下文真的需要拆吗”，再动手——它是放大器，不是银弹。
+  </div>
+</section>
+</main>
+</div>
+<footer class="footer"><div class="shell">AI Agent 学习知识库 · Fundamental Concepts 06<br>本资料为入门教学内容，代码片段用于解释架构思想，落地时请结合所使用模型的 API 协议实现。</div></footer>
+<script>
+const rounds=[
+ {label:"ROUND 01 · DECOMPOSE",title:"编排者拆解任务",
+  board:[
+   {t:"1 号接口 · 门票详情查询：独立，无外部依赖",st:"todo"},
+   {t:"2 号接口 · 订单列表导出：独立，依赖查询服务",st:"todo"},
+   {t:"3 号接口 · 快速下单：依赖库存与运费 RPC",st:"todo"}],
+  action:"Orchestrator 把“迁移三个 PHP 接口”拆成三张任务单，每张写明目标、约束、已有成果和验收标准（双端对比一致率 100%），各配 TraceID。",
+  result:"三个迁移 Agent 角色相同（同一套提示词与工具），但上下文各自独立。1、2 号没有依赖关系，可以并行。"},
+ {label:"ROUND 02 · DELEGATE",title:"并行分派，各自开工",
+  board:[
+   {t:"1 号接口 · 迁移中（迁移 Agent A）",st:"doing"},
+   {t:"2 号接口 · 迁移中（迁移 Agent B）",st:"doing"},
+   {t:"3 号接口 · 迁移中（迁移 Agent C）",st:"doing"}],
+  action:"三个迁移 Agent 拿到各自任务单后并行开工。每个 Agent 的上下文里只有自己那单的信息，互不看见对方的代码和日志。",
+  result:"费用提示：3 个 Agent 各有独立轮数与 token 预算。编排者不写代码，只持有三张任务单和进度。"},
+ {label:"ROUND 03 · VERIFY",title:"测试 Agent 逐个验收",
+  board:[
+   {t:"1 号接口 · 对比一致率 100% → 通过",st:"done"},
+   {t:"2 号接口 · 对比一致率 100% → 通过",st:"done"},
+   {t:"3 号接口 · 运费字段不一致（差 1 元）→ 未过",st:"failed"}],
+  action:"测试 Agent 用同一批请求分别打新旧接口：1、2 号全部字段一致；3 号运费字段不一致，差异 1 元。它只报告事实，不猜原因、不试图修。",
+  result:"3 号验收未过。注意：1、2 号的结果不受影响，继续走后续流程——这就是职责隔离的好处。"},
+ {label:"ROUND 04 · RETRY",title:"带着已知事实退回重做",
+  board:[
+   {t:"1 号接口 · 已通过，进入审查队列",st:"done"},
+   {t:"2 号接口 · 已通过，进入审查队列",st:"done"},
+   {t:"3 号接口 · 重做中（任务单附“运费差异 1 元”）",st:"doing"}],
+  action:"Orchestrator 判定 3 号未过验收，把测试 Agent 的事实写进新任务单，退回迁移 Agent C 重做；退回计数 +1，未超上限。它没有亲自去修代码。",
+  result:"迁移 Agent C 带着线索定位：Go 侧漏了运费 RPC 的跨省加价规则。修复后交回测试 Agent 复验。"},
+ {label:"ROUND 05 · RE-VERIFY",title:"复验通过，审查复核证据链",
+  board:[
+   {t:"1 号接口 · 通过 ✓ 审查：结论均有出处",st:"done"},
+   {t:"2 号接口 · 通过 ✓ 审查：结论均有出处",st:"done"},
+   {t:"3 号接口 · 复验一致率 100% → 通过",st:"done"}],
+  action:"测试 Agent 复验 3 号：全部字段一致，验收通过。审查 Agent 逐条核对三个接口的证据链，确认每个结论都能指回具体对比结果。",
+  result:"审查发现 2 号报告中有一处推测（性能下降原因），已要求标注“待人工确认”，不允许以推测口吻出现在结论里。"},
+ {label:"ROUND 06 · AGGREGATE",title:"汇总合成，输出整体报告",
+  board:[
+   {t:"迁移完成：3 / 3 接口对比通过",st:"done"},
+   {t:"风险清单：3 号曾因运费规则返工一次，已修复",st:"done"},
+   {t:"待人工：2 号性能推测；灰度切流计划审批",st:"todo"}],
+  action:"Orchestrator 合成最终报告：消掉三份子报告的重复、统一口径，标注一处待人工确认的推测和需要审批的灰度步骤，全部挂在同一个 TraceID 下。",
+  result:"任务交付。日志里能完整回放：谁分派、谁执行、谁验收、谁退回、为什么退回——这就是 Multi-Agent 版的“责任到人”。"}
+];
+let ri=0;
+const $=id=>document.getElementById(id);
+const marks={done:["✓","#315f4b"],doing:["▶","#a96d28"],todo:["○","#697268"],failed:["✗","#b77b53"]};
+function renderRound(){
+ const r=rounds[ri];
+ $("simLabel").textContent=r.label;
+ $("simCount").textContent=`第 ${ri+1} / ${rounds.length} 轮`;
+ $("simTitle").textContent=r.title;
+ $("planBoard").innerHTML=r.board.map(s=>{const m=marks[s.st];return `<div><span class="st" style="color:${m[1]}">${m[0]}</span> ${s.t}</div>`}).join("");
+ $("simAction").textContent=r.action;
+ $("simResult").textContent=r.result;
+ document.querySelectorAll("#simProgress span").forEach((el,i)=>el.classList.toggle("active",i<=ri));
+ $("prevBtn").disabled=ri===0;$("nextBtn").disabled=ri===rounds.length-1;
+}
+$("prevBtn").addEventListener("click",()=>{ri--;renderRound()});
+$("nextBtn").addEventListener("click",()=>{ri++;renderRound()});
+$("resetBtn").addEventListener("click",()=>{ri=0;renderRound()});
+renderRound();
+const quiz=[
+ {q:"引入 Multi-Agent 最正当的理由是什么？",opts:["让回答看起来更专业","子任务的职责、工具集和上下文差异明显，需要隔离或并行","模型一次只能回答一个问题"],a:1,why:"正确。多 Agent 的本质是按职责切分上下文；职责没差异就拆，只是费用翻倍。"},
+ {q:"Agent 之间交接任务时，应该传什么？",opts:["把完整聊天记录原样转发","结构化任务单：目标、约束、已有成果、验收标准","什么都不用传，大家共享同一个记忆"],a:1,why:"正确。子 Agent 不共享记忆，交接质量=协作质量；倾倒聊天记录会把重点和噪声一起传过去。"},
+ {q:"多 Agent 系统里，下面哪个说法是对的？",opts:["成本是单 Agent 的数倍，必须给每个子 Agent 设预算与退回上限","子 Agent 越多越可靠","结论冲突时应该让模型投票决定是否上线"],a:0,why:"正确。多 Agent 是放大器：成本倍数、错误级联都是真实风险；涉及生产与资金分歧应升级人工，而不是投票。"}
+];
+let qi=0,selected=-1;
+function renderQuiz(){
+ const q=quiz[qi];$("qTitle").textContent=q.q;$("options").innerHTML="";
+ $("feedback").textContent="";$("checkBtn").disabled=false;$("nextBtn2").disabled=true;selected=-1;
+ document.querySelector("#quizBox .sim-label").textContent=`QUESTION ${String(qi+1).padStart(2,"0")} / 03`;
+ q.opts.forEach((o,i)=>{const label=document.createElement("label");label.style.cssText="display:flex;gap:10px;align-items:center;padding:10px 12px;margin:8px 0;border:1px solid var(--line);border-radius:9px;cursor:pointer;background:#fffefa;font-size:14px";
+ const radio=document.createElement("input");radio.type="radio";radio.name="answer";radio.value=i;radio.addEventListener("change",()=>selected=i);label.append(radio,document.createTextNode(o));$("options").append(label)});
+}
+$("checkBtn").addEventListener("click",()=>{if(selected<0){$("feedback").textContent="请先选择一个答案。";return}const q=quiz[qi];$("feedback").textContent=(selected===q.a?"回答正确。":"这题还需要再想一想。")+q.why;$("checkBtn").disabled=true;$("nextBtn2").disabled=false});
+$("nextBtn2").addEventListener("click",()=>{qi=(qi+1)%quiz.length;renderQuiz()});
+renderQuiz();
+</script>
+</body>
+</html>

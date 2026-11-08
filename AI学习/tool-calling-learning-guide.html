@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light">
+<title>Tool Calling｜让 AI 真正学会使用工具</title>
+<style>
+:root{--ink:#20251f;--muted:#697268;--paper:#f5f3ec;--card:#fffefa;--line:#dedfd5;--green:#315f4b;--green-soft:#e8efe9;--amber:#a96d28;--amber-soft:#f7efe2;--blue:#416a8b;--blue-soft:#eaf0f5;--purple:#75618d;--purple-soft:#f0ecf5;--red:#9b5146;--red-soft:#f6eae7;--shadow:0 12px 35px rgba(36,45,35,.07)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.8}
+.shell{max-width:1140px;margin:auto;padding:0 28px}.hero{padding:76px 0 55px;background:radial-gradient(circle at 83% 16%,rgba(49,95,75,.13),transparent 28%),linear-gradient(135deg,#f8f6ef,#eeeee5);border-bottom:1px solid var(--line)}
+.kicker{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--green);font-weight:800}h1{font-family:Georgia,"Songti SC","SimSun",serif;font-size:clamp(40px,7vw,74px);line-height:1.08;letter-spacing:-.04em;margin:18px 0}.subtitle{font-size:19px;color:#586259;max-width:760px}.meta{display:flex;gap:9px;flex-wrap:wrap;margin-top:26px}.pill{border:1px solid #cbd3c9;border-radius:999px;padding:5px 12px;font-size:12px;color:#506154;background:rgba(255,255,255,.45)}
+.hero-art{margin-top:42px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:var(--shadow)}.hero-art svg{width:100%;height:auto;display:block}
+.layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:52px;padding-top:46px;padding-bottom:90px}.toc{position:sticky;top:22px;align-self:start;border-left:1px solid var(--line);padding:7px 0 7px 17px}.toc strong{font-size:11px;letter-spacing:.16em;color:var(--muted);display:block;margin-bottom:12px}.toc a{display:block;font-size:13px;color:#737b72;padding:4px 0}.toc a:hover{color:var(--green)}main{min-width:0}section{margin:0 0 62px;scroll-margin-top:22px}.eyebrow{font-size:11px;letter-spacing:.18em;color:var(--green);font-weight:800}h2{font-family:Georgia,"Songti SC","SimSun",serif;font-size:31px;line-height:1.3;margin:8px 0 17px;letter-spacing:-.02em}h3{font-size:18px;margin:24px 0 9px}p{margin:11px 0;color:#454d45}.lead{font-size:18px;color:#3d493f}.callout{border-left:3px solid var(--green);background:var(--green-soft);padding:16px 19px;border-radius:0 12px 12px 0;margin:21px 0}.callout strong{color:var(--green)}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:20px 0}.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:18px}.card .num{font-size:11px;letter-spacing:.15em;color:var(--muted);font-weight:800}.card h3{margin:6px 0 3px}.card p{font-size:14px;margin:4px 0}.tag{display:inline-block;font-size:11px;padding:3px 8px;border-radius:6px;background:var(--green-soft);color:var(--green);font-weight:700}
+.diagram{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:19px;margin:20px 0;overflow:hidden}.diagram svg{width:100%;height:auto;display:block}.caption{font-size:12px;color:var(--muted);text-align:center;margin-top:8px}
+.steps{display:grid;gap:10px;margin:19px 0}.step{display:grid;grid-template-columns:42px 1fr;gap:12px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px 15px}.stepno{width:33px;height:33px;border-radius:50%;display:grid;place-items:center;background:var(--green-soft);color:var(--green);font-weight:800}.step strong{display:block;margin-bottom:2px}.step p{font-size:14px;margin:0}
+table{width:100%;border-collapse:collapse;margin:17px 0;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:14px}th,td{text-align:left;padding:11px 13px;border-bottom:1px solid var(--line);vertical-align:top}th{background:#eeefe8;color:#536052;font-size:12px;letter-spacing:.04em}tr:last-child td{border-bottom:0}
+pre{background:#202923;color:#e7eee7;border-radius:14px;padding:19px;overflow:auto;font-size:12.5px;line-height:1.7;box-shadow:var(--shadow)}code{font-family:"SFMono-Regular",Consolas,monospace}.inline{background:#e9ece5;padding:2px 5px;border-radius:5px;font-size:.9em}.note{font-size:13px;color:var(--muted)}.two{display:grid;grid-template-columns:1fr 1fr;gap:15px}.panel{padding:17px;border-radius:14px;border:1px solid var(--line);background:var(--card)}.panel h3{margin:0 0 7px}.good{border-top:3px solid var(--green)}.caution{border-top:3px solid var(--amber)}.danger{border-top:3px solid var(--red)}
+.sim{border:1px solid var(--line);background:var(--card);border-radius:18px;padding:21px;margin:22px 0;box-shadow:var(--shadow)}.simhead{display:flex;justify-content:space-between;align-items:center;gap:10px}.progress{display:flex;gap:5px;margin:15px 0 20px}.progress span{height:5px;flex:1;background:#e5e7df;border-radius:8px}.progress span.active{background:var(--green)}.label{font-size:11px;letter-spacing:.16em;color:var(--green);font-weight:800}.simtitle{font:25px Georgia,"Songti SC",serif;margin:5px 0 10px}.simblock{padding:13px 15px;border-radius:10px;margin:9px 0}.request{background:var(--blue-soft)}.tool{background:var(--amber-soft)}.result{background:var(--green-soft)}.simblock small{display:block;color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.08em;margin-bottom:3px}.controls{display:flex;gap:9px;margin-top:16px}button{border:1px solid var(--green);background:var(--green);color:white;padding:9px 16px;border-radius:9px;font-size:13px;font-weight:700;cursor:pointer}button.secondary{background:transparent;color:var(--green)}button:disabled{opacity:.35;cursor:not-allowed}
+.choice{display:block;padding:10px 12px;border:1px solid var(--line);border-radius:9px;margin:8px 0;background:var(--card);cursor:pointer;font-size:14px}.choice input{margin-right:8px}.footer{background:#e9e9df;border-top:1px solid var(--line);padding:28px 0;color:#697268;font-size:12px}
+@media(max-width:800px){.layout{grid-template-columns:1fr;gap:18px}.toc{position:static;display:flex;gap:12px;overflow:auto;border:0;border-bottom:1px solid var(--line);padding:0 0 12px}.toc strong{display:none}.toc a{white-space:nowrap}.cards,.two{grid-template-columns:1fr}.hero{padding-top:46px}.shell{padding:0 18px}}
+@media print{body{background:white}.toc,.controls{display:none}.layout{display:block}.hero{padding:25px 0}.card,.diagram,.sim{break-inside:avoid;box-shadow:none}section{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="shell">
+<div class="kicker">AI Agent · Core Engineering / 02</div>
+<h1>Tool Calling</h1>
+<div class="subtitle">让 AI 不只会“说”，还能够“做”<br>从模型发出工具请求，到 Go 程序安全执行，再把结果交还模型，完整理解一次工具调用。</div>
+<div class="meta"><span class="pill">进阶入门</span><span class="pill">Go 实战导向</span><span class="pill">约 25 分钟</span><span class="pill">离线可读</span></div>
+<div class="hero-art">
+<svg viewBox="0 0 900 225" role="img" aria-label="Tool Calling 的模型、Runtime、Tool 和结果流程图">
+<defs><marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="none" stroke="#849186" stroke-width="1.3"/></marker></defs>
+<rect x="25" y="48" width="185" height="112" rx="15" fill="#e8efe9" stroke="#c9d8cc"/><text x="117" y="83" text-anchor="middle" font-size="12" fill="#315f4b" font-weight="700">01 · MODEL</text><text x="117" y="111" text-anchor="middle" font-size="20" fill="#20251f">大模型</text><text x="117" y="136" text-anchor="middle" font-size="11" fill="#697268">选择工具 / 生成参数</text>
+<path d="M210 104 H270" stroke="#849186" stroke-width="1.5" marker-end="url(#arr)"/>
+<rect x="275" y="48" width="185" height="112" rx="15" fill="#eaf0f5" stroke="#cbd8e2"/><text x="367" y="83" text-anchor="middle" font-size="12" fill="#416a8b" font-weight="700">02 · RUNTIME</text><text x="367" y="111" text-anchor="middle" font-size="20" fill="#20251f">Agent Runtime</text><text x="367" y="136" text-anchor="middle" font-size="11" fill="#697268">校验 / 授权 / 分发</text>
+<path d="M460 104 H520" stroke="#849186" stroke-width="1.5" marker-end="url(#arr)"/>
+<rect x="525" y="48" width="155" height="112" rx="15" fill="#f7efe2" stroke="#e5d4b9"/><text x="602" y="83" text-anchor="middle" font-size="12" fill="#a96d28" font-weight="700">03 · TOOL</text><text x="602" y="111" text-anchor="middle" font-size="20" fill="#20251f">工具函数</text><text x="602" y="136" text-anchor="middle" font-size="11" fill="#697268">执行真实操作</text>
+<path d="M680 104 H740" stroke="#849186" stroke-width="1.5" marker-end="url(#arr)"/>
+<rect x="745" y="48" width="130" height="112" rx="15" fill="#f0ecf5" stroke="#d8cde4"/><text x="810" y="83" text-anchor="middle" font-size="12" fill="#75618d" font-weight="700">04 · RESULT</text><text x="810" y="111" text-anchor="middle" font-size="20" fill="#20251f">执行结果</text><text x="810" y="136" text-anchor="middle" font-size="11" fill="#697268">返回模型继续判断</text>
+<path d="M810 160 V194 H117 V160" fill="none" stroke="#849186" stroke-width="1.4" stroke-dasharray="5 5" marker-end="url(#arr)"/><text x="465" y="215" text-anchor="middle" font-size="12" fill="#697268">工具结果加入对话上下文，再次请求模型</text>
+</svg>
+</div></div></header>
+
+<div class="shell layout">
+<nav class="toc"><strong>CONTENTS</strong>
+<a href="#s1">01 工具调用是什么</a><a href="#s2">02 一次调用的完整过程</a><a href="#s3">03 Tool Schema</a><a href="#s4">04 消息往返协议</a><a href="#s5">05 Go 实现架构</a><a href="#s6">06 从零写一个工具</a><a href="#s7">07 多工具与错误处理</a><a href="#s8">08 安全与工程实践</a><a href="#s9">09 动手模拟</a><a href="#quiz">知识自测</a>
+</nav>
+<main>
+<section id="s1">
+<div class="eyebrow">01 / THE CONCEPT</div><h2>Tool Calling 到底是什么？</h2>
+<p class="lead">Tool Calling（工具调用）是大模型向外部程序提出“请帮我执行这个操作”的一种机制。模型负责选择工具、生成参数；真正执行工具的是你的应用程序。</p>
+<div class="two">
+<div class="panel caution"><h3>容易产生的误解</h3><p>“模型调用了 read_file，所以模型已经读取了我电脑上的文件。”</p><p>不准确。模型通常只是生成了一条结构化调用请求。</p></div>
+<div class="panel good"><h3>正确理解</h3><p>模型说：“请调用 read_file，参数是 /app/main.go。”</p><p>你的 Agent Runtime 检查权限后，才真正调用 Go 函数读取文件。</p></div>
+</div>
+<div class="callout"><strong>核心记忆：</strong>Tool Calling 不是模型直接操作电脑，而是模型通过结构化请求，让你的应用程序代它调用预先提供的能力。</div>
+<h3>为什么不直接让模型输出命令？</h3>
+<p>因为自然语言或自由文本不适合直接作为程序接口。结构化工具调用可以明确工具名称、参数字段和参数类型，让程序有机会验证和控制操作。</p>
+</section>
+
+<section id="s2">
+<div class="eyebrow">02 / THE ROUND TRIP</div><h2>一次 Tool Calling，完整发生了什么？</h2>
+<p>假设你对 Agent 说：“帮我看看项目根目录有哪些 Go 文件。”Agent 已注册 <code class="inline">list_files</code> 工具。</p>
+<div class="steps">
+<div class="step"><div class="stepno">1</div><div><strong>应用把任务和工具说明发给模型</strong><p>请求中包含用户问题，以及可用工具的名称、用途和参数定义。</p></div></div>
+<div class="step"><div class="stepno">2</div><div><strong>模型决定是否调用工具</strong><p>模型判断需要查看目录，于是返回结构化的 Tool Call，而不是普通答案。</p></div></div>
+<div class="step"><div class="stepno">3</div><div><strong>Runtime 找到工具并校验参数</strong><p>确认工具已注册、参数格式正确、路径在允许范围内、调用者有权限。</p></div></div>
+<div class="step"><div class="stepno">4</div><div><strong>执行 Go 函数</strong><p>工具访问文件系统，得到文件列表或错误信息。</p></div></div>
+<div class="step"><div class="stepno">5</div><div><strong>把工具结果交还模型</strong><p>应用将执行结果追加到消息历史，再发起一次模型请求。</p></div></div>
+<div class="step"><div class="stepno">6</div><div><strong>模型组织最终回答</strong><p>模型根据工具真实返回的内容回答用户；如果需要，也可以再调用其他工具。</p></div></div>
+</div>
+<div class="diagram"><svg viewBox="0 0 760 390" role="img" aria-label="Tool Calling 六步时序图">
+<defs><marker id="a2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="none" stroke="#879487" stroke-width="1.2"/></marker></defs>
+<g font-size="13" fill="#20251f" text-anchor="middle"><text x="100" y="25">用户</text><text x="300" y="25">Agent Runtime</text><text x="500" y="25">LLM</text><text x="680" y="25">Tool</text></g>
+<g stroke="#c9cec5" stroke-dasharray="4 5"><path d="M100 38 V365"/><path d="M300 38 V365"/><path d="M500 38 V365"/><path d="M680 38 V365"/></g>
+<g stroke="#6f806f" stroke-width="1.5" marker-end="url(#a2)" fill="none"><path d="M100 65 H300"/><path d="M300 105 H500"/><path d="M500 145 H300"/><path d="M300 185 H680"/><path d="M680 225 H300"/><path d="M300 265 H500"/><path d="M500 305 H100"/></g>
+<g font-size="11" fill="#586259"><text x="190" y="57" text-anchor="middle">1. 用户任务</text><text x="400" y="97" text-anchor="middle">2. 请求 + 工具定义</text><text x="400" y="137" text-anchor="middle">3. Tool Call 请求</text><text x="485" y="177" text-anchor="middle">4. 校验后执行</text><text x="485" y="217" text-anchor="middle">5. 工具结果</text><text x="400" y="257" text-anchor="middle">6. 结果加入消息</text><text x="190" y="297" text-anchor="middle">7. 最终回答</text></g>
+<rect x="228" y="333" width="144" height="30" rx="8" fill="#e8efe9"/><text x="300" y="353" font-size="11" text-anchor="middle" fill="#315f4b">循环可再次开始</text>
+</svg><div class="caption">概念时序图。不同模型 API 的消息字段和角色名称会有所不同。</div></div>
+</section>
+
+<section id="s3">
+<div class="eyebrow">03 / TOOL SCHEMA</div><h2>模型凭什么知道有哪些工具？</h2>
+<p>因为应用会把工具说明一起发送给模型。这个说明通常称为 Tool Schema 或工具定义。它像一份给模型看的 API 使用说明书。</p>
+<p>例如定义一个查看目录的工具：</p>
+<pre><code>{
+  "type": "function",
+  "function": {
+    "name": "list_files",
+    "description": "列出指定目录下的文件和子目录",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "description": "要查看的目录路径"
+        }
+      },
+      "required": ["path"],
+      "additionalProperties": false
+    }
+  }
+}</code></pre>
+<h3>逐项理解</h3>
+<table><thead><tr><th>字段</th><th>它告诉模型什么</th><th>设计建议</th></tr></thead><tbody>
+<tr><td><code>name</code></td><td>工具叫什么</td><td>使用稳定、清晰的动词加对象命名。</td></tr>
+<tr><td><code>description</code></td><td>什么时候应该使用它</td><td>说清用途、边界和不适用场景。</td></tr>
+<tr><td><code>parameters</code></td><td>需要哪些输入</td><td>定义 JSON Schema、类型、必填项和约束。</td></tr>
+<tr><td><code>required</code></td><td>哪些参数不能缺少</td><td>只把真正必要的字段设为必填。</td></tr>
+<tr><td><code>additionalProperties</code></td><td>是否允许额外字段</td><td>严格工具可设为 false，减少意外参数。</td></tr>
+</tbody></table>
+<div class="callout"><strong>工具描述写给模型看，参数校验写给程序做。</strong>不要认为 Schema 能代替服务端校验。模型可能生成不合法、越权或不符合业务规则的参数。</div>
+<h3>工具定义不是工具实现</h3>
+<div class="two">
+<div class="panel"><h3>Tool Schema</h3><p>告诉模型：有一个 <code>list_files</code> 工具，需要传入 path。</p><span class="tag">模型可见的说明</span></div>
+<div class="panel"><h3>Tool Handler</h3><p>Go 程序中真正执行目录读取、路径检查并返回结果的函数。</p><span class="tag">程序实际执行</span></div>
+</div>
+</section>
+
+<section id="s4">
+<div class="eyebrow">04 / MESSAGE PROTOCOL</div><h2>模型和程序之间，消息如何往返？</h2>
+<p>Tool Calling 不只是“模型返回一个 JSON”。完整流程通常包含：模型请求调用工具、程序执行工具、程序把工具结果回传、模型继续生成。</p>
+<h3>第一步：模型返回工具调用请求</h3>
+<pre><code>{
+  "role": "assistant",
+  "tool_calls": [
+    {
+      "id": "call_abc123",
+      "type": "function",
+      "function": {
+        "name": "list_files",
+        "arguments": "{\"path\":\"./\"}"
+      }
+    }
+  ]
+}</code></pre>
+<p>这里的 <code class="inline">arguments</code> 在一些 API 协议中是 JSON 字符串，程序需要解析成结构体。工具调用 ID 用于把后续结果和对应请求关联起来。</p>
+<h3>第二步：程序执行工具</h3>
+<pre><code>call := ToolCall{
+    ID:   "call_abc123",
+    Name: "list_files",
+    Args: `{"path":"./"}`,
+}
+
+result := registry.Execute(ctx, call)</code></pre>
+<h3>第三步：程序把工具结果回传</h3>
+<pre><code>{
+  "role": "tool",
+  "tool_call_id": "call_abc123",
+  "content": "{\"files\":[\"main.go\",\"go.mod\"]}"
+}</code></pre>
+<p>注意：工具结果一般需要关联原始的 Tool Call ID。否则模型或协议层可能无法知道这条结果对应哪一次调用。</p>
+<h3>第四步：再次请求模型</h3>
+<p>应用把原始对话、assistant 的工具调用消息、tool 的执行结果一起发给模型。模型此时可以给出最终回答，也可以提出下一次工具调用。</p>
+<div class="callout"><strong>重要：</strong>上面是便于理解的通用示例结构，不是所有厂商 API 的原样协议。开发时要严格遵循所选模型接口的消息格式和工具调用规范。</div>
+</section>
+
+<section id="s5">
+<div class="eyebrow">05 / GO ARCHITECTURE</div><h2>用 Go 开发，建议怎样设计工具系统？</h2>
+<p>先建立清晰的职责边界。不要把模型请求、工具查找、参数解析、业务执行和权限控制全部塞进一个函数。</p>
+<div class="diagram"><svg viewBox="0 0 760 350" role="img" aria-label="Go Tool Calling 模块架构">
+<defs><marker id="a3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="none" stroke="#879487" stroke-width="1.2"/></marker></defs>
+<rect x="235" y="10" width="290" height="52" rx="10" fill="#e8efe9" stroke="#c9d8cc"/><text x="380" y="42" text-anchor="middle" font-size="16" fill="#315f4b" font-weight="700">Agent Loop</text>
+<path d="M380 62 V91" stroke="#879487" stroke-width="1.4" marker-end="url(#a3)"/>
+<rect x="235" y="95" width="290" height="52" rx="10" fill="#eaf0f5" stroke="#cbd8e2"/><text x="380" y="127" text-anchor="middle" font-size="16" fill="#416a8b" font-weight="700">Tool Dispatcher</text>
+<path d="M380 147 V176 M120 176 H640 M120 176 V202 M380 176 V202 M640 176 V202" fill="none" stroke="#879487" stroke-width="1.4" marker-end="url(#a3)"/>
+<rect x="25" y="205" width="190" height="60" rx="10" fill="#f7efe2" stroke="#e5d4b9"/><text x="120" y="230" text-anchor="middle" font-size="14" fill="#a96d28" font-weight="700">Schema / Validator</text><text x="120" y="249" text-anchor="middle" font-size="11" fill="#697268">参数解析与校验</text>
+<rect x="285" y="205" width="190" height="60" rx="10" fill="#f0ecf5" stroke="#d8cde4"/><text x="380" y="230" text-anchor="middle" font-size="14" fill="#75618d" font-weight="700">Permission Guard</text><text x="380" y="249" text-anchor="middle" font-size="11" fill="#697268">授权与风险审批</text>
+<rect x="545" y="205" width="190" height="60" rx="10" fill="#e8efe9" stroke="#c9d8cc"/><text x="640" y="230" text-anchor="middle" font-size="14" fill="#315f4b" font-weight="700">Tool Handler</text><text x="640" y="249" text-anchor="middle" font-size="11" fill="#697268">实际业务函数</text>
+<path d="M640 265 V295 H380" fill="none" stroke="#879487" stroke-width="1.4" marker-end="url(#a3)"/><rect x="235" y="298" width="290" height="42" rx="9" fill="#eeefe8" stroke="#d5d8ce"/><text x="380" y="324" text-anchor="middle" font-size="14" fill="#20251f">Tool Result → Message History</text>
+</svg><div class="caption">一种可维护的模块拆分方式；校验、授权和执行可以在 Dispatcher 内部形成明确流水线。</div></div>
+<table><thead><tr><th>模块</th><th>职责</th></tr></thead><tbody>
+<tr><td><code>ToolDefinition</code></td><td>工具名称、描述、参数 Schema，提供给模型。</td></tr>
+<tr><td><code>ToolRegistry</code></td><td>注册工具，按名称查找对应 Handler。</td></tr>
+<tr><td><code>ToolDispatcher</code></td><td>接收模型的 Tool Call，解析并分发。</td></tr>
+<tr><td><code>Validator</code></td><td>验证 JSON、必填字段、字段范围和业务规则。</td></tr>
+<tr><td><code>PermissionGuard</code></td><td>检查用户、Agent、工具和资源的访问权限。</td></tr>
+<tr><td><code>ToolHandler</code></td><td>执行实际操作并返回标准化结果。</td></tr>
+<tr><td><code>MessageBuilder</code></td><td>将 Tool Call 和 Tool Result 按模型协议组装成消息。</td></tr>
+</tbody></table>
+</section>
+
+<section id="s6">
+<div class="eyebrow">06 / HANDS-ON GO</div><h2>从零写一个 Go 工具</h2>
+<p>先不接大模型。我们先写出一个独立、可测试的工具函数，再把它注册到工具系统中。这样更容易理解“模型请求”和“程序执行”的边界。</p>
+<h3>1. 定义统一接口</h3>
+<pre><code>type Tool interface {
+    Name() string
+    Description() string
+    Execute(ctx context.Context, args json.RawMessage) (any, error)
+}</code></pre>
+<p>使用 <code class="inline">context.Context</code> 是为了让调用方可以传递取消信号、截止时间和请求级上下文。参数使用 <code class="inline">json.RawMessage</code>，让每个工具自行解析自己的参数结构。</p>
+<h3>2. 实现 list_files</h3>
+<pre><code>type ListFilesArgs struct {
+    Path string `json:"path"`
+}
+
+type ListFilesTool struct {
+    AllowedRoot string
+}
+
+func (t *ListFilesTool) Name() string {
+    return "list_files"
+}
+
+func (t *ListFilesTool) Description() string {
+    return "列出允许目录下的文件和子目录"
+}
+
+func (t *ListFilesTool) Execute(
+    ctx context.Context,
+    raw json.RawMessage,
+) (any, error) {
+    var args ListFilesArgs
+    if err := json.Unmarshal(raw, &args); err != nil {
+        return nil, fmt.Errorf("解析参数失败: %w", err)
+    }
+
+    if args.Path == "" {
+        return nil, errors.New("path 不能为空")
+    }
+
+    // 生产实现还必须做路径规范化、
+    // 根目录边界校验、符号链接检查等。
+    entries, err := os.ReadDir(args.Path)
+    if err != nil {
+        return nil, fmt.Errorf("读取目录失败: %w", err)
+    }
+
+    names := make([]string, 0, len(entries))
+    for _, entry := range entries {
+        select {
+        case <-ctx.Done():
+            return nil, ctx.Err()
+        default:
+        }
+        names = append(names, entry.Name())
+    }
+
+    return map[string]any{
+        "path": args.Path,
+        "files": names,
+    }, nil
+}</code></pre>
+<p class="note">示例省略了路径安全实现。不要把这个最小示例直接暴露给不可信用户；实际系统必须将路径限制在授权工作区内，并正确处理符号链接和路径穿越。</p>
+<h3>3. 一个最小注册表</h3>
+<pre><code>type ToolRegistry struct {
+    tools map[string]Tool
+}
+
+func NewToolRegistry() *ToolRegistry {
+    return &ToolRegistry{
+        tools: make(map[string]Tool),
+    }
+}
+
+func (r *ToolRegistry) Register(tool Tool) error {
+    if tool == nil || tool.Name() == "" {
+        return errors.New("无效工具")
+    }
+    if _, exists := r.tools[tool.Name()]; exists {
+        return fmt.Errorf("工具已注册: %s", tool.Name())
+    }
+    r.tools[tool.Name()] = tool
+    return nil
+}
+
+func (r *ToolRegistry) Execute(
+    ctx context.Context,
+    name string,
+    args json.RawMessage,
+) (any, error) {
+    tool, ok := r.tools[name]
+    if !ok {
+        return nil, fmt.Errorf("未知工具: %s", name)
+    }
+    return tool.Execute(ctx, args)
+}</code></pre>
+<h3>4. 本地调用测试</h3>
+<pre><code>registry := NewToolRegistry()
+_ = registry.Register(&ListFilesTool{
+    AllowedRoot: "./workspace",
+})
+
+result, err := registry.Execute(
+    context.Background(),
+    "list_files",
+    json.RawMessage(`{"path":"./workspace"}`),
+)
+if err != nil {
+    log.Fatal(err)
+}
+fmt.Printf("%#v\n", result)</code></pre>
+<div class="callout"><strong>到这里你完成了什么？</strong>你已经有了一个可以被程序调用的 Tool。但它还不是完整的 Tool Calling：下一步要让模型知道这个工具的 Schema，并把模型返回的 Tool Call 路由到这个 Registry。</div>
+</section>
+
+<section id="s7">
+<div class="eyebrow">07 / MULTIPLE TOOLS & ERRORS</div><h2>多个工具、多个调用和错误怎么处理？</h2>
+<h3>一个模型响应可能包含多个 Tool Call</h3>
+<p>例如模型判断需要同时查看两个配置文件。某些模型协议允许在同一响应中返回多个工具调用。Runtime 需要逐个校验和执行，并将每个结果与对应的调用 ID 关联。</p>
+<pre><code>for _, call := range assistantMessage.ToolCalls {
+    result, err := dispatcher.Execute(ctx, call)
+
+    toolMessage := BuildToolResultMessage(
+        call.ID,
+        result,
+        err,
+    )
+    messages = append(messages, toolMessage)
+}</code></pre>
+<p class="note">是否并发执行，不能只看“有多个调用”。如果工具之间有依赖，或者会修改同一资源，就应串行执行或显式定义依赖。并发执行还需要限制并发数。</p>
+<h3>工具错误应该怎样返回？</h3>
+<table><thead><tr><th>错误类型</th><th>例子</th><th>处理建议</th></tr></thead><tbody>
+<tr><td>参数错误</td><td>缺少 path</td><td>返回可理解的参数错误，让模型修正或向用户询问。</td></tr>
+<tr><td>权限错误</td><td>访问工作区外文件</td><td>明确拒绝，不要通过换参数绕过权限。</td></tr>
+<tr><td>业务错误</td><td>订单不存在</td><td>返回稳定错误码和简洁说明。</td></tr>
+<tr><td>暂时性错误</td><td>网络超时</td><td>根据幂等性和重试策略决定是否重试。</td></tr>
+<tr><td>系统错误</td><td>数据库不可用</td><td>记录日志、返回安全错误信息，必要时终止任务。</td></tr>
+</tbody></table>
+<div class="callout"><strong>不要把错误伪装成成功结果。</strong>工具执行失败时，要把失败状态明确传回模型。模型可以解释、调整或停止，但不能把错误当作真实数据。</div>
+</section>
+
+<section id="s8">
+<div class="eyebrow">08 / PRODUCTION RULES</div><h2>工程实践：安全比“能调用”更重要</h2>
+<div class="cards">
+<div class="card"><div class="num">01 · LEAST PRIVILEGE</div><h3>最小权限</h3><p>每个工具只拥有完成任务所需的权限，不要给 Agent 一个万能管理员身份。</p></div>
+<div class="card"><div class="num">02 · INPUT VALIDATION</div><h3>参数校验</h3><p>校验类型、长度、范围、路径、SQL 参数和业务约束，不信任模型生成的参数。</p></div>
+<div class="card"><div class="num">03 · HUMAN APPROVAL</div><h3>高风险审批</h3><p>删除、写库、转账、重启生产服务等操作应有审批或二次确认。</p></div>
+<div class="card"><div class="num">04 · TIMEOUT & LIMIT</div><h3>资源限制</h3><p>设置单工具超时、输出大小、并发数、总调用次数和任务预算。</p></div>
+<div class="card"><div class="num">05 · IDEMPOTENCY</div><h3>幂等与重试</h3><p>有副作用的工具需要幂等键、状态检查或补偿机制，避免重复执行。</p></div>
+<div class="card"><div class="num">06 · OBSERVABILITY</div><h3>可观测性</h3><p>记录调用 ID、工具名、耗时、结果状态、错误码和审批过程，敏感内容要脱敏。</p></div>
+</div>
+<h3>特别注意：Shell 工具</h3>
+<div class="two">
+<div class="panel danger"><h3>高风险做法</h3><p>让模型生成任意 Shell 字符串，然后直接交给 <code>sh -c</code> 执行。</p><p>可能导致命令注入、越权访问、数据删除或主机被控制。</p></div>
+<div class="panel good"><h3>更稳妥的做法</h3><p>优先提供有限的专用工具，例如 <code>get_disk_usage</code>、<code>list_processes</code>。</p><p>确实需要命令执行时，采用命令白名单、参数分离、沙箱和权限隔离。</p></div>
+</div>
+<h3>工具设计的一个实用原则</h3>
+<p>不要只问“模型能不能调用这个工具”，还要问：“这个工具的能力边界是否足够清楚？参数是否可验证？执行是否可审计？失败后是否安全？”</p>
+</section>
+
+<section id="s9">
+<div class="eyebrow">09 / INTERACTIVE WALKTHROUGH</div><h2>动手模拟一次 Tool Calling</h2>
+<p>点击下一步，观察模型、Runtime 和工具之间如何交接。重点留意：模型发出请求和工具真正执行是两个不同的动作。</p>
+<div class="sim">
+<div class="simhead"><strong>工具调用过程模拟器</strong><span class="tag" id="simCount">第 1 / 6 步</span></div>
+<div class="progress" id="simProgress"><span class="active"></span><span></span><span></span><span></span><span></span><span></span></div>
+<div class="label" id="simLabel">USER REQUEST</div><div class="simtitle" id="simTitle">用户提出任务</div>
+<div class="simblock request"><small>当前发生的事情</small><div id="simDesc">“帮我看看项目目录里有哪些 Go 文件。”</div></div>
+<div class="simblock tool"><small>请求 / 操作</small><div id="simAction">准备把用户问题和工具定义发送给模型。</div></div>
+<div class="simblock result"><small>结果 / 说明</small><div id="simResult">此时还没有执行任何工具。</div></div>
+<div class="controls"><button class="secondary" id="simPrev" disabled>上一步</button><button id="simNext">下一步</button><button class="secondary" id="simReset">重新开始</button></div>
+</div>
+</section>
+
+<section id="quiz">
+<div class="eyebrow">CHECK YOUR UNDERSTANDING</div><h2>知识自测</h2><p>完成三道题，确认你掌握了 Tool Calling 的关键边界。</p>
+<div class="sim">
+<div class="label" id="qNum">QUESTION 01 / 03</div><div class="simtitle" id="qTitle">模型返回 Tool Call，是否意味着工具已经执行？</div><div id="qOptions"></div>
+<div class="controls"><button id="qCheck">检查答案</button><button class="secondary" id="qNext" disabled>下一题</button></div><p class="note" id="qFeedback" aria-live="polite"></p>
+</div>
+</section>
+
+<section><div class="callout"><strong>本课总结：</strong><br>Tool Calling 的完整链路是：应用向模型提供工具定义 → 模型返回结构化调用请求 → Runtime 校验并执行工具 → 工具结果回传模型 → 模型继续推理或回答。模型决定调用什么，但程序始终掌握工具的执行权和安全边界。</div></section>
+</main></div>
+<footer class="footer"><div class="shell">AI Agent 学习知识库 · Core Engineering 02<br>本文采用通用 Tool Calling 概念说明。具体请求字段、消息角色和并发行为，请以实际模型服务商的 API 文档为准。</div></footer>
+
+<script>
+const simSteps=[
+{label:"USER REQUEST",title:"用户提出任务",desc:"“帮我看看项目目录里有哪些 Go 文件。”",action:"准备把用户问题和工具定义发送给模型。",result:"此时还没有执行任何工具。"},
+{label:"MODEL DECISION",title:"模型选择工具",desc:"模型看到 list_files 工具说明，判断需要查看目录。",action:'模型生成 Tool Call：name = "list_files"，arguments = {"path":"./"}。',result:"这只是结构化调用请求，还没有读取本地文件。"},
+{label:"RUNTIME VALIDATION",title:"Runtime 校验请求",desc:"Agent Runtime 收到模型返回的 Tool Call。",action:"检查工具是否注册、JSON 参数是否正确、路径是否在授权工作区内。",result:"校验通过，允许进入执行阶段。若越权，应拒绝执行。"},
+{label:"TOOL EXECUTION",title:"真正执行工具",desc:"Runtime 根据工具名称找到对应的 Go Handler。",action:"调用 ListFilesTool.Execute(ctx, args)。",result:'工具读取目录，返回 {"files":["main.go","go.mod"]}。'},
+{label:"RESULT RETURN",title:"把结果交还模型",desc:"Runtime 将工具结果包装成 Tool Result 消息。",action:"将结果与原始 tool_call_id 关联，并追加到消息历史。",result:"模型现在可以基于真实文件列表继续回答。"},
+{label:"FINAL RESPONSE",title:"模型组织答案",desc:"模型收到工具结果，判断任务已经完成。",action:"生成面向用户的自然语言回答。",result:"“项目目录中发现 main.go 和 go.mod。”本轮 Tool Calling 完成。"}
+];
+let si=0;
+function drawSim(){const s=simSteps[si];document.getElementById("simCount").textContent=`第 ${si+1} / ${simSteps.length} 步`;document.getElementById("simLabel").textContent=s.label;document.getElementById("simTitle").textContent=s.title;document.getElementById("simDesc").textContent=s.desc;document.getElementById("simAction").textContent=s.action;document.getElementById("simResult").textContent=s.result;document.querySelectorAll("#simProgress span").forEach((e,i)=>e.classList.toggle("active",i<=si));document.getElementById("simPrev").disabled=si===0;document.getElementById("simNext").disabled=si===simSteps.length-1;}
+document.getElementById("simPrev").addEventListener("click",()=>{si--;drawSim()});document.getElementById("simNext").addEventListener("click",()=>{si++;drawSim()});document.getElementById("simReset").addEventListener("click",()=>{si=0;drawSim()});
+const questions=[
+{q:"模型返回 Tool Call，是否意味着工具已经执行？",o:["是，模型直接访问了服务器","不是，它只是提出调用请求，由 Runtime 执行","只有模型返回 XML 才算执行"],a:1,e:"正确。模型生成调用请求；应用程序接收请求、校验权限并执行工具。"},
+{q:"Tool Schema 最主要的作用是什么？",o:["直接执行 Go 函数","向模型说明工具能力、名称和参数格式","替代服务端的安全校验"],a:1,e:"正确。Schema 是模型可见的工具说明，但不能代替程序端参数和权限校验。"},
+{q:"工具执行结果应该怎样交还模型？",o:["丢弃原始调用 ID，只把结果拼进用户消息","关联对应 Tool Call ID，按 API 协议追加工具结果消息","只写入日志，不需要回传"],a:1,e:"正确。关联调用 ID 能让模型和协议层知道结果对应哪一次工具调用。"}
+];
+let qi=0,chosen=-1,answered=false;
+function drawQuiz(){let q=questions[qi];document.getElementById("qNum").textContent=`QUESTION ${String(qi+1).padStart(2,"0")} / 03`;document.getElementById("qTitle").textContent=q.q;let box=document.getElementById("qOptions");box.innerHTML="";q.o.forEach((v,i)=>{let l=document.createElement("label");l.className="choice";let r=document.createElement("input");r.type="radio";r.name="q";r.value=i;r.addEventListener("change",()=>chosen=i);l.append(r,document.createTextNode(v));box.append(l)});chosen=-1;answered=false;document.getElementById("qFeedback").textContent="";document.getElementById("qCheck").disabled=false;document.getElementById("qNext").disabled=true;}
+document.getElementById("qCheck").addEventListener("click",()=>{if(chosen<0){document.getElementById("qFeedback").textContent="请先选择一个答案。";return}let q=questions[qi];document.getElementById("qFeedback").textContent=(chosen===q.a?"回答正确。":"再想一想。")+q.e;document.getElementById("qCheck").disabled=true;document.getElementById("qNext").disabled=false;answered=true});
+document.getElementById("qNext").addEventListener("click",()=>{qi=(qi+1)%questions.length;drawQuiz()});
+drawSim();drawQuiz();
+</script>
+</body></html>

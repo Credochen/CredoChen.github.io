@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light">
+<title>Agent Runtime｜把一切组装成能上线的产品</title>
+<style>
+:root{
+  --ink:#20251f;--muted:#697268;--paper:#f5f3ec;--card:#fffefa;
+  --line:#dedfd5;--green:#315f4b;--green-soft:#e8efe9;
+  --amber:#a96d28;--amber-soft:#f7efe2;--blue:#416a8b;--blue-soft:#eaf0f5;
+  --purple:#75618d;--purple-soft:#f0ecf5;--shadow:0 12px 35px rgba(36,45,35,.07);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.8}
+a{color:var(--green);text-decoration:none}
+.shell{max-width:1120px;margin:auto;padding:0 28px}
+.hero{padding:76px 0 56px;background:
+radial-gradient(circle at 82% 18%,rgba(49,95,75,.12),transparent 28%),
+linear-gradient(135deg,#f8f6ef 0%,#eeeee5 100%);border-bottom:1px solid var(--line)}
+.kicker{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--green);font-weight:750}
+h1{font-family:Georgia,"Songti SC","SimSun",serif;font-size:clamp(42px,7vw,76px);line-height:1.08;letter-spacing:-.04em;margin:18px 0}
+.subtitle{font-size:19px;color:#586259;max-width:700px}
+.hero-meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px}
+.pill{border:1px solid #cbd3c9;border-radius:999px;padding:5px 12px;font-size:12px;color:#506154;background:rgba(255,255,255,.45)}
+.hero-art{margin-top:44px;background:#fffefa;border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:var(--shadow)}
+.hero-art svg{width:100%;height:auto;display:block}
+.layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:54px;padding-top:48px;padding-bottom:90px}
+.toc{position:sticky;top:24px;align-self:start;border-left:1px solid var(--line);padding:8px 0 8px 18px}
+.toc strong{font-size:11px;letter-spacing:.16em;color:var(--muted);display:block;margin-bottom:12px}
+.toc a{display:block;font-size:13px;color:#737b72;padding:5px 0}
+.toc a:hover{color:var(--green)}
+main{min-width:0}
+section{margin:0 0 64px;scroll-margin-top:24px}
+.eyebrow{font-size:11px;letter-spacing:.18em;color:var(--green);font-weight:800}
+h2{font-family:Georgia,"Songti SC","SimSun",serif;font-size:32px;line-height:1.3;margin:8px 0 18px;letter-spacing:-.02em}
+h3{font-size:18px;margin:26px 0 10px}
+p{margin:12px 0;color:#454d45}
+.lead{font-size:18px;color:#3d493f}
+.callout{border-left:3px solid var(--green);background:var(--green-soft);padding:17px 20px;border-radius:0 12px 12px 0;margin:22px 0}
+.callout strong{color:var(--green)}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:22px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:18px;box-shadow:0 4px 16px rgba(30,40,30,.025)}
+.card .num{font-size:11px;letter-spacing:.15em;color:var(--muted);font-weight:800}
+.card h3{margin:7px 0 4px}
+.card p{font-size:14px;margin:5px 0 0}
+.tag{display:inline-block;font-size:11px;padding:3px 8px;border-radius:6px;background:var(--green-soft);color:var(--green);font-weight:700}
+.diagram{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin:22px 0;overflow:hidden}
+.diagram svg{width:100%;height:auto;display:block}
+.caption{font-size:12px;color:var(--muted);text-align:center;margin-top:10px}
+.steps{display:grid;gap:10px;margin:20px 0}
+.step{display:grid;grid-template-columns:44px 1fr;gap:13px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.stepno{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--green-soft);color:var(--green);font-weight:800}
+.step strong{display:block;margin-bottom:2px}
+.step p{font-size:14px;margin:0}
+table{width:100%;border-collapse:collapse;margin:18px 0;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:14px}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#eeefe8;color:#536052;font-size:12px;letter-spacing:.04em}
+tr:last-child td{border-bottom:0}
+pre{background:#202923;color:#e7eee7;border-radius:14px;padding:20px;overflow:auto;font-size:13px;line-height:1.7;box-shadow:var(--shadow)}
+code{font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+.inline-code{background:#e9ece5;padding:2px 5px;border-radius:5px;font-size:.9em}
+.note{font-size:13px;color:var(--muted)}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.compare{padding:18px;border-radius:14px;border:1px solid var(--line);background:var(--card)}
+.compare h3{margin:0 0 8px}
+.compare.bad{border-top:3px solid #b77b53}
+.compare.good{border-top:3px solid var(--green)}
+.simulator{border:1px solid var(--line);background:var(--card);border-radius:18px;padding:22px;margin:24px 0;box-shadow:var(--shadow)}
+.sim-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.progress{display:flex;gap:5px;margin:16px 0 22px}
+.progress span{height:5px;flex:1;background:#e5e7df;border-radius:9px}
+.progress span.active{background:var(--green)}
+.sim-label{font-size:11px;letter-spacing:.16em;color:var(--green);font-weight:800}
+.sim-title{font:26px Georgia,"Songti SC",serif;margin:5px 0 12px}
+.sim-block{padding:14px 16px;border-radius:10px;margin:10px 0}
+.sim-block.action{background:var(--amber-soft)}
+.sim-block.result{background:var(--green-soft)}
+.sim-block small{display:block;color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.08em;margin-bottom:3px}
+.sim-controls{display:flex;gap:10px;margin-top:18px}
+button{border:1px solid var(--green);background:var(--green);color:white;padding:10px 18px;border-radius:9px;font-size:13px;font-weight:700;cursor:pointer}
+button.secondary{background:transparent;color:var(--green)}
+button:disabled{opacity:.35;cursor:not-allowed}
+.loop-list{counter-reset:item;display:grid;gap:10px}
+.loop-item{display:flex;gap:12px;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.loop-item b{color:var(--green);min-width:112px}
+.plan-board{background:#fffefa;border:1px dashed var(--line);border-radius:10px;padding:12px 16px;margin:12px 0;font-size:13.5px;line-height:2.1}
+.plan-board .st{display:inline-block;width:22px;text-align:center;font-weight:800}
+.footer{background:#e9e9df;border-top:1px solid var(--line);padding:30px 0;color:#697268;font-size:12px}
+@media(max-width:800px){.layout{grid-template-columns:1fr;gap:20px}.toc{position:static;display:flex;gap:12px;overflow:auto;border-left:0;border-bottom:1px solid var(--line);padding:0 0 12px}.toc strong{display:none}.toc a{white-space:nowrap}.cards,.two-col{grid-template-columns:1fr}.hero{padding-top:48px}.shell{padding:0 18px}}
+@media print{body{background:white}.toc,.sim-controls{display:none}.layout{display:block}.hero{padding:30px 0}.card,.diagram,.simulator{break-inside:avoid;box-shadow:none}section{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="shell">
+    <div class="kicker">AI Agent · Fundamental Concepts / 07</div>
+    <h1>Agent Runtime</h1>
+    <div class="subtitle">从“一堆零件”到“一台能上线的机器”<br>把 Loop、工具、上下文、规划、反思、多 Agent 装配成可运行、可观测、可控的整体。</div>
+    <div class="hero-meta"><span class="pill">收官教程</span><span class="pill">适合 Go 开发者</span><span class="pill">约 25 分钟</span><span class="pill">离线可读</span></div>
+    <div class="hero-art">
+      <svg viewBox="0 0 900 210" role="img" aria-label="Agent Runtime 四阶段示意图">
+        <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6" fill="none" stroke="#8b998d" stroke-width="1.2"/></marker></defs>
+        <path d="M210 83 H270 M420 83 H480 M630 83 H690" stroke="#8b998d" stroke-width="1.6" marker-end="url(#arrow)"/>
+        <path d="M765 130 C765 190 135 190 135 130" fill="none" stroke="#8b998d" stroke-width="1.6" stroke-dasharray="5 5" marker-end="url(#arrow)"/>
+        <g><rect x="35" y="35" width="175" height="95" rx="14" fill="#e8efe9" stroke="#c9d8cc"/><text x="122" y="72" text-anchor="middle" font-size="13" fill="#315f4b" font-weight="700">01 · WIRE UP</text><text x="122" y="99" text-anchor="middle" font-size="20" fill="#20251f">装配</text></g>
+        <g><rect x="270" y="35" width="150" height="95" rx="14" fill="#f7efe2" stroke="#e5d4b9"/><text x="345" y="72" text-anchor="middle" font-size="13" fill="#a96d28" font-weight="700">02 · RUN</text><text x="345" y="99" text-anchor="middle" font-size="20" fill="#20251f">运行</text></g>
+        <g><rect x="480" y="35" width="150" height="95" rx="14" fill="#eaf0f5" stroke="#cbd8e2"/><text x="555" y="72" text-anchor="middle" font-size="13" fill="#416a8b" font-weight="700">03 · OBSERVE</text><text x="555" y="99" text-anchor="middle" font-size="20" fill="#20251f">观测</text></g>
+        <g><rect x="690" y="35" width="175" height="95" rx="14" fill="#f0ecf5" stroke="#d8cde4"/><text x="777" y="72" text-anchor="middle" font-size="13" fill="#75618d" font-weight="700">04 · CONTROL</text><text x="777" y="99" text-anchor="middle" font-size="20" fill="#20251f">控制</text></g>
+        <text x="450" y="202" text-anchor="middle" font-size="12" fill="#697268">出问题先看 Trace 再动组件：Runtime 是装零件的容器，不是包治百病的魔法</text>
+      </svg>
+    </div>
+  </div>
+</header>
+
+<div class="shell layout">
+<nav class="toc" aria-label="目录">
+  <strong>CONTENTS</strong>
+  <a href="#s1">01 先理解是什么</a><a href="#s2">02 六层职责</a><a href="#s3">03 一个请求的一生</a><a href="#s4">04 可观测</a><a href="#s5">05 可控</a><a href="#s6">06 部署形态</a><a href="#s7">07 组装一个 Runtime</a><a href="#s8">08 从 Demo 到生产</a><a href="#s9">09 学习路径</a><a href="#sim">动手模拟</a><a href="#quiz">自测一下</a>
+</nav>
+
+<main>
+<section id="s1">
+  <div class="eyebrow">01 / THE BIG IDEA</div>
+  <h2>先理解：Runtime 是什么？</h2>
+  <p class="lead">前六篇讲的 Loop、Tool、Context、Planning、Reflection、Multi-Agent，都是零件。Agent Runtime 就是那台把它们装起来、通上电、接上监控面板的整机。</p>
+  <p>一个贴切的类比：大模型像 CPU——算得快，但裸 CPU 干不了任何活。它需要主板（总线、内存）、电源（预算与限流）、机箱上的指示灯（日志与指标）、还有开关和急停按钮（审批与熔断）。<strong>Agent Runtime 就是这一整台机器</strong>：模型负责生成决策，其余一切可靠性、安全性、可观测性，都是 Runtime 的工程职责。</p>
+  <div class="two-col">
+    <div class="compare bad"><h3>没有 Runtime</h3><p>直接在业务代码里拼提示词、调模型 API：循环没上限、工具没白名单、出错只打印一句 “failed”、每次排查都靠重新跑一遍猜。</p><span class="tag">裸调用</span></div>
+    <div class="compare good"><h3>有 Runtime</h3><p>任务进来走统一入口：预算、审批、日志、工具权限全自动生效；每一步可回放；出问题看 Trace 就知道是哪一层坏的。</p><span class="tag">整机交付</span></div>
+  </div>
+  <div class="callout"><strong>一句话记忆：</strong>LLM 是大脑，Runtime 是身体——大脑负责想，身体负责干、扛得住、看得见、刹得住。没有身体的智能，上不了生产。</div>
+</section>
+
+<section id="s2">
+  <div class="eyebrow">02 / SIX LAYERS</div>
+  <h2>Runtime 的六层职责</h2>
+  <p>把前六篇的零件按职责分层，就是一张 Runtime 的装配图：</p>
+  <div class="cards">
+    <div class="card"><div class="num">01 · LLM ACCESS</div><h3>模型接入层</h3><p>封装模型 API：请求重试、限流、超时、多模型路由。<span class="tag">02 篇的地基</span></p></div>
+    <div class="card"><div class="num">02 · CAPABILITY</div><h3>能力层</h3><p>工具注册、Schema、白名单、参数校验、执行与幂等。<span class="tag">02 篇</span></p></div>
+    <div class="card"><div class="num">03 · CONTROL</div><h3>控制层</h3><p>Loop 循环、Planner、Replanner、Reflector——决定怎么走。<span class="tag">01 / 04 / 05 篇</span></p></div>
+    <div class="card"><div class="num">04 · STATE</div><h3>状态层</h3><p>ContextManager、PlanStore：消息历史、计划版本、跨会话记忆。<span class="tag">03 篇</span></p></div>
+    <div class="card"><div class="num">05 · GUARDRAIL</div><h3>护栏层</h3><p>预算、轮数、超时、权限、人工审批、熔断降级。<span class="tag">贯穿全系列</span></p></div>
+    <div class="card"><div class="num">06 · OBSERVE</div><h3>观测层</h3><p>Trace、日志、指标：每轮请求、每次工具调用、每次规划变更。<span class="tag">本篇重点</span></p></div>
+  </div>
+  <p class="note">注意这六层没有一层是“让模型更聪明”的——Runtime 的全部工作，是让模型的能力<strong>可靠地、可追责地</strong>释放出来。</p>
+</section>
+
+<section id="s3">
+  <div class="eyebrow">03 / REQUEST LIFECYCLE</div>
+  <h2>一个请求的一生</h2>
+  <p>把六层串起来，看一次任务从进门到交付的完整路径：</p>
+  <div class="diagram">
+    <svg viewBox="0 0 760 320" role="img" aria-label="Runtime 请求生命周期">
+      <defs><marker id="arr2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="none" stroke="#7d8a7e" stroke-width="1.4"/></marker></defs>
+      <rect x="255" y="8" width="250" height="42" rx="10" fill="#e8efe9" stroke="#c9d8cc"/><text x="380" y="34" text-anchor="middle" font-size="14" fill="#20251f">入口 · 鉴权 · TraceID 生成</text>
+      <path d="M380 50 V78" stroke="#7d8a7e" stroke-width="1.5" marker-end="url(#arr2)"/>
+      <rect x="255" y="80" width="250" height="42" rx="10" fill="#f7efe2" stroke="#e5d4b9"/><text x="380" y="106" text-anchor="middle" font-size="14" fill="#20251f">护栏 · 预算 / 超时 / 权限检查</text>
+      <path d="M380 122 V150" stroke="#7d8a7e" stroke-width="1.5" marker-end="url(#arr2)"/>
+      <rect x="255" y="152" width="250" height="42" rx="10" fill="#eaf0f5" stroke="#cbd8e2"/><text x="380" y="178" text-anchor="middle" font-size="14" fill="#20251f">规划 · Planner 生成计划</text>
+      <path d="M380 194 V222" stroke="#7d8a7e" stroke-width="1.5" marker-end="url(#arr2)"/>
+      <rect x="255" y="224" width="250" height="42" rx="10" fill="#f0ecf5" stroke="#d8cde4"/><text x="380" y="250" text-anchor="middle" font-size="14" fill="#20251f">循环 · 执行 / 反思 / 重规划</text>
+      <path d="M380 266 C380 300 150 296 150 250" fill="none" stroke="#7d8a7e" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arr2)"/>
+      <text x="105" y="286" font-size="12" fill="#697268">每轮写 Trace</text>
+      <path d="M505 245 H625" stroke="#7d8a7e" stroke-width="1.5" marker-end="url(#arr2)"/>
+      <rect x="625" y="224" width="120" height="42" rx="10" fill="#e8efe9" stroke="#c9d8cc"/><text x="685" y="250" text-anchor="middle" font-size="14" fill="#20251f">交付 · 报告</text>
+      <text x="380" y="310" text-anchor="middle" font-size="12" fill="#697268">审批点在执行循环内部触发：高风险工具调用前挂起等待人工确认</text>
+    </svg>
+    <div class="caption">左：循环内每轮写 Trace；右：全部通过后合成交付。审批与熔断随时可以把循环叫停。</div>
+  </div>
+  <p>这个生命周期你其实已经在第 06 篇见过雏形（Orchestrator.Run）。Runtime 与它的区别只在于：<strong>Runtime 是一个独立、通用、带完整护栏和观测的壳</strong>，任何具体 Agent 都装配进这个壳里运行，而不是每次在业务代码里重新发明一遍。</p>
+</section>
+
+<section id="s4">
+  <div class="eyebrow">04 / OBSERVABILITY</div>
+  <h2>可观测：出问题时，先看 Trace 再改代码</h2>
+  <p>Agent 的问题有八成是“它当时为什么这么做”——不提前把证据留下来，事后就只能靠猜。三级日志是底线：</p>
+  <table><thead><tr><th>级别</th><th>记录什么</th><th>排查什么问题</th></tr></thead><tbody>
+    <tr><td><strong>轮次级</strong></td><td>每轮发给模型的完整消息、模型返回、工具调用请求。</td><td>模型是不是看到了不该看的信息；决策为什么偏。</td></tr>
+    <tr><td><strong>操作级</strong></td><td>每次工具调用：入参、出参、耗时、错误。</td><td>工具结果异常、超时、权限拒绝。</td></tr>
+    <tr><td><strong>决策级</strong></td><td>每次规划变更与反思结论：触发原因、改了什么。</td><td>计划跑偏、无效修正循环。</td></tr>
+  </tbody></table>
+  <p>配套的指标也不复杂，四个就够起步：每任务轮数分布、token 花费、工具成功率、修正次数。用 Prometheus 暴露、Grafana 画板——<strong>Agent 服务的监控和你监控 php-resque 没有本质区别</strong>：队列深度换成轮数，任务耗时换成 token。</p>
+  <div class="callout"><strong>“能回放”标准：</strong>只凭 Trace 日志，就能完整复述一次任务的每一步：模型看到什么、决定什么、执行什么、为什么改道。做不到回放的 Runtime，等于没有观测。</div>
+</section>
+
+<section id="s5">
+  <div class="eyebrow">05 / CONTROLLABILITY</div>
+  <h2>可控：护栏清单</h2>
+  <p>把全系列散落的“停止条件”收拢成 Runtime 的统一护栏，一张表管全部：</p>
+  <table><thead><tr><th>护栏</th><th>作用</th><th>触发后</th></tr></thead><tbody>
+    <tr><td>预算上限</td><td>限制单任务总 token / 总费用。</td><td>立刻收尾，输出已完成部分与未完成清单。</td></tr>
+    <tr><td>轮数与超时</td><td>最大循环轮数、单工具超时、任务总超时。</td><td>退出循环，标记失败原因。</td></tr>
+    <tr><td>工具白名单</td><td>按角色限制可调用的工具与参数范围。</td><td>越权调用直接拒绝并记日志。</td></tr>
+    <tr><td>人工审批</td><td>切流、删数据、改生产配置等高危动作。</td><td>挂起等待确认，审批人进入 Trace。</td></tr>
+    <tr><td>熔断降级</td><td>模型 API 连续报错、工具大面积失败。</td><td>暂停新任务，存量任务切换降级路径。</td></tr>
+  </tbody></table>
+  <p>实现上，护栏应该是<strong>横切的一层</strong>（如中间件），而不是散在各业务 Agent 里的 if 语句——散落的约束，等于没有约束。</p>
+  <div class="callout"><strong>原则：</strong>所有护栏都在程序手里，不在模型手里。靠提示词里写“请不要超预算”来控制预算，不叫护栏，叫许愿。</div>
+</section>
+
+<section id="s6">
+  <div class="eyebrow">06 / DEPLOYMENT</div>
+  <h2>部署形态：把 Runtime 当普通 Go 服务</h2>
+  <p>Agent Runtime 不是什么特殊生物，部署原则和你手上的 go-zero 服务一致：</p>
+  <div class="cards">
+    <div class="card"><div class="num">形态 A · 内嵌</div><h3>库形态，嵌进现有服务</h3><p>任务量小、和业务强耦合时，直接作为内部包引入：复用现有鉴权、日志、部署链路。</p></div>
+    <div class="card"><div class="num">形态 B · 独立服务</div><h3>单独部署的 Agent 服务</h3><p>HTTP / gRPC 入口，任务经消息队列投递；资源隔离、独立扩缩容、故障不拖垮主业务。</p></div>
+    <div class="card"><div class="num">形态 C · 池化</div><h3>子 Agent 工作池</h3><p>多 Agent 场景：编排器把任务单投进队列，worker 池各自持有独立上下文消费执行。</p></div>
+    <div class="card"><div class="num">工程要点</div><h3>与普通服务一致</h3><p>无状态化（状态进 Store / Redis）、优雅退出（跑完当前轮）、健康检查、K8s 拉起即用。</p></div>
+  </div>
+  <p>唯一的新鲜事是<strong>成本维度</strong>：普通服务按 QPS 扩容，Agent 服务还要按 token 花费告警。给每个任务打上调用方与租户标签，费用才能归到人头。</p>
+</section>
+
+<section id="s7">
+  <div class="eyebrow">07 / ASSEMBLE</div>
+  <h2>动手组装：一个 Runtime 的骨架</h2>
+  <p>推荐从这样的模块边界开始（一个包一层，接口窄、可替换）：</p>
+<pre><code>agent-runtime/
+├── llm/        # 模型接入：重试、限流、多模型路由
+├── tools/      # 工具注册、Schema、白名单
+├── control/    # Loop / Planner / Replanner / Reflector
+├── memory/     # ContextManager / PlanStore / 长期记忆
+├── guard/      # Budget / Timeout / Approval / Permission
+├── obs/        # Tracer / Logger / Metrics
+└── server/     # HTTP / gRPC 入口、鉴权、任务队列</code></pre>
+  <p>顶层装配与主流程，就是前几篇所有伪代码的合体：</p>
+<pre><code>type Runtime struct {
+    LLM       llm.Client          // 02 层：模型接入
+    Tools     tools.Registry      // 02 层：能力
+    Control   control.Controller  // 03 层：Loop + Plan + Reflect
+    Memory    memory.Manager      // 04 层：上下文与计划
+    Guard     guard.Guardrail     // 05 层：护栏
+    Obs       obs.Tracer          // 06 层：观测
+}
+
+func (rt *Runtime) Handle(ctx context.Context, task string) (*Result, error) {
+    // 1. 入口：鉴权由 server 层完成；这里开启追踪与预算
+    ctx = rt.Guard.Begin(ctx, task)   // 预算、总超时、权限
+    defer rt.Obs.Flush(ctx)           // 无论成败，Trace 落盘
+
+    // 2. 规划：目标 -&gt; 计划（03 层）
+    plan, err := rt.Control.Plan(ctx, task)
+    if err != nil {
+        return nil, err
+    }
+
+    // 3. 循环：就绪步骤 -&gt; 执行 -&gt; 反思 -&gt; 重规划（03 层）
+    //    每轮动作全部写 Trace（06 层）
+    //    高风险步骤先过审批（05 层），再进执行
+    for {
+        ready := rt.Control.ReadySteps(plan)
+        if len(ready) == 0 {
+            break
+        }
+        for _, s := range ready {
+            if !rt.Guard.Allow(ctx, s) {  // 审批点：拒绝即挂起
+                rt.Obs.Waiting(s)
+                continue
+            }
+            res := rt.Control.Execute(ctx, s)   // 工具在白名单内执行
+            verdict := rt.Control.Reflect(ctx, s, res)
+            rt.Control.ApplyVerdict(plan, s, verdict)
+        }
+    }
+
+    // 4. 交付：合成报告，带上预算用量与 TraceID
+    return rt.Control.Aggregate(ctx, plan)
+}</code></pre>
+  <p class="note">这仍是骨架：省略了并发调度、PlanStore 版本化、降级路径。但每一行都对应前六篇的某个具体模块——这正是“收官”的意思：没有新知识，只有装配。</p>
+</section>
+
+<section id="s8">
+  <div class="eyebrow">08 / DEMO TO PRODUCTION</div>
+  <h2>从 Demo 到生产：自检清单</h2>
+  <p>把这套系列里出现过的所有“工程上的提醒”合并成一张上线检查表：</p>
+  <table><thead><tr><th>检查项</th><th>合格标准</th><th>出处</th></tr></thead><tbody>
+    <tr><td>停止条件</td><td>最大轮数、总超时、预算上限全部由程序强制执行。</td><td>01 篇</td></tr>
+    <tr><td>工具边界</td><td>白名单、参数校验、权限检查；高危工具需审批。</td><td>02 篇</td></tr>
+    <tr><td>上下文管理</td><td>消息历史有截断与压缩策略，长任务不越窗。</td><td>03 篇</td></tr>
+    <tr><td>计划与重规划</td><td>每步有完成标准；重规划有触发条件与日志。</td><td>04 篇</td></tr>
+    <tr><td>反思与修正</td><td>验证工具化、修正有上限、不许倒退。</td><td>05 篇</td></tr>
+    <tr><td>多 Agent 纪律</td><td>任务单结构化交接、TraceID 全链路、退回设上限。</td><td>06 篇</td></tr>
+    <tr><td>可回放</td><td>仅凭 Trace 能复述一次任务的完整过程。</td><td>本篇</td></tr>
+    <tr><td>成本归因</td><td>每个任务的 token / 费用可按调用方统计与告警。</td><td>本篇</td></tr>
+  </tbody></table>
+  <p>全部打勾之前，它叫 Demo；打勾之后，才叫产品。</p>
+</section>
+
+<section id="s9">
+  <div class="eyebrow">09 / LEARNING PATH</div>
+  <h2>七篇收官，接下来做什么？</h2>
+  <p>概念篇到此完整闭环。往后走只有一条路：<strong>动手写一个</strong>。按这个顺序回顾与推进：</p>
+  <div class="steps">
+    <div class="step"><div class="stepno">01</div><div><strong><a href="agent-loop-learning-guide.html">Agent Loop</a></strong><p>思考、行动、观察、停止。</p></div></div>
+    <div class="step"><div class="stepno">02</div><div><strong><a href="tool-calling-learning-guide.html">Tool Calling</a></strong><p>让模型真正动手。</p></div></div>
+    <div class="step"><div class="stepno">03</div><div><strong><a href="context-management-learning-guide.html">Context Management</a></strong><p>决定模型看到什么。</p></div></div>
+    <div class="step"><div class="stepno">04</div><div><strong><a href="planning-learning-guide.html">Planning</a></strong><p>拆目标、排依赖、改计划。</p></div></div>
+    <div class="step"><div class="stepno">05</div><div><strong><a href="reflection-learning-guide.html">Reflection</a></strong><p>交付前自己当验收员。</p></div></div>
+    <div class="step"><div class="stepno">06</div><div><strong><a href="multi-agent-learning-guide.html">Multi-Agent</a></strong><p>按职责切分上下文，编排汇总。</p></div></div>
+    <div class="step"><div class="stepno">07</div><div><strong>Agent Runtime</strong><p>装配成可运行、可观测、可控的整体。<span class="tag">本节</span></p></div></div>
+    <div class="step"><div class="stepno">→</div><div><strong><a href="Go_AI_Agent开发-从入门到生产级实战.html">16 周实战教材</a></strong><p>概念篇的完整落地路线：从 LLM API 到企业级 Agent 工作台，含 MCP、Temporal、评测与毕业项目。</p></div></div>
+  </div>
+</section>
+
+<section id="sim">
+  <div class="eyebrow">INTERACTIVE WALKTHROUGH</div>
+  <h2>动手模拟：一次任务在 Runtime 里的完整旅程</h2>
+  <p>点击“下一轮”，跟随“排查订单服务响应变慢”这个任务穿过 Runtime 的六层。重点留意：每一步都有对应的层在干活、在记录。</p>
+  <div class="simulator" id="simBox">
+    <div class="sim-head"><span class="sim-label" id="simLabel">STOP 01 / 06</span><span class="tag" id="simCount">第 1 / 6 站</span></div>
+    <div class="progress" id="simProgress"><span class="active"></span><span></span><span></span><span></span><span></span><span></span></div>
+    <div class="sim-title" id="simTitle">入口与护栏</div>
+    <div class="plan-board" id="planBoard"></div>
+    <div class="sim-block action"><small>这一站发生什么</small><div id="simAction"></div></div>
+    <div class="sim-block result"><small>Runtime 内部状态</small><div id="simResult"></div></div>
+    <div class="sim-controls"><button class="secondary" id="prevBtn" type="button" disabled>上一站</button><button id="nextBtn" type="button">下一站</button><button class="secondary" id="resetBtn" type="button">重新开始</button></div>
+  </div>
+</section>
+
+<section id="quiz">
+  <div class="eyebrow">CHECK YOUR UNDERSTANDING</div>
+  <h2>自测一下：你真的理解了吗？</h2>
+  <p>选择答案后点击“检查答案”，看看是否掌握了本节的关键概念。</p>
+  <div class="simulator" id="quizBox">
+    <div class="sim-label">QUESTION 01 / 03</div>
+    <div class="sim-title" id="qTitle">Agent Runtime 的核心职责是什么？</div>
+    <div id="options"></div>
+    <div class="sim-controls"><button id="checkBtn" type="button">检查答案</button><button class="secondary" id="nextBtn2" type="button" disabled>下一题</button></div>
+    <p id="feedback" class="note" aria-live="polite"></p>
+  </div>
+</section>
+
+<section>
+  <div class="callout">
+    <strong>系列最后记住这句话：</strong><br>
+    模型负责“想”，Runtime 负责剩下的一切：装配零件、管住预算、记下证据、踩住刹车。判断一个 Agent 系统能不能上生产，不看演示多惊艳，只看两件事——出了问题能不能回放，危险动作能不能叫停。
+  </div>
+</section>
+</main>
+</div>
+<footer class="footer"><div class="shell">AI Agent 学习知识库 · Fundamental Concepts 07（收官）<br>本资料为入门教学内容，代码片段用于解释架构思想，落地时请结合所使用模型的 API 协议实现。</div></footer>
+<script>
+const rounds=[
+ {label:"STOP 01 · ENTRY & GUARD",title:"入口与护栏",
+  board:[
+   {t:"入口：鉴权通过，生成 TraceID = t-9f31",st:"done"},
+   {t:"护栏：预算 500K token · 总超时 10 分钟",st:"done"},
+   {t:"观测：Trace 已开启，等待任务执行",st:"todo"}],
+  action:"任务“排查订单服务响应变慢”从 server 层进来：鉴权由入口完成，Runtime 生成 TraceID，Guard 层挂上预算与总超时两道护栏。",
+  result:"从这一刻起，这个任务花的每一分 token、调用的每一次工具，都会记在 t-9f31 名下——成本可归因，过程可回放。"},
+ {label:"STOP 02 · PLAN",title:"规划：目标变成四步计划",
+  board:[
+   {t:"计划：确认现象 → 查日志 → 查慢查询 → 出结论",st:"done"},
+   {t:"每步完成标准：已写入 PlanStore",st:"done"},
+   {t:"观测：计划快照记录进 Trace",st:"todo"}],
+  action:"Planner 把模糊目标转成结构化计划，每步带完成标准，存入 PlanStore；Trace 记下计划的初始版本。",
+  result:"用户要的是“变慢的原因”，Runtime 把它翻译成四步可验收的动作——从这一步起，执行有了路线图。"},
+ {label:"STOP 03 · EXECUTE",title:"执行：循环跑起来",
+  board:[
+   {t:"S1 确认现象：接口 P99 从 120ms 涨到 900ms ✓",st:"done"},
+   {t:"S2 查日志：最近 1 小时错误日志非空 ✓",st:"done"},
+   {t:"S3 查慢查询：发现一条未命中索引的 SQL",st:"doing"}],
+  action:"Loop 逐轮执行：S1 调监控工具确认现象，S2 读日志。每次工具调用前过白名单与参数校验，调用后结果写 Trace。",
+  result:"前两步顺利。注意每次工具调用都记录了入参、出参、耗时——如果 S2 返回异常数据，排查时不用猜。"},
+ {label:"STOP 04 · REFLECT",title:"反思：发现证据不够",
+  board:[
+   {t:"S3 发现慢 SQL，完成标准未完全满足",st:"failed"},
+   {t:"反思结论：慢 SQL 是线索，但不足以定根因",st:"done"},
+   {t:"重规划：插入“查看执行计划与表数据量”",st:"doing"}],
+  action:"Reflector 对照完成标准检查 S3：慢 SQL 找到了，但“是否为根因”证据不足，判定不通过，触发重规划插入一个新步骤。",
+  result:"这正是 05 篇的反思与 04 篇的重规划在 Runtime 里的协作：发现质量问题的那一刻，自动改道，而不是硬着头皮写结论。"},
+ {label:"STOP 05 · APPROVAL",title:"审批：护栏踩了刹车",
+  board:[
+   {t:"新步骤：需要执行 EXPLAIN（只读，放行）",st:"done"},
+   {t:"后续建议：加索引（DDL，高风险）",st:"todo"},
+   {t:"预算提醒：已用 380K / 500K token",st:"doing"}],
+  action:"EXPLAIN 属只读操作，白名单放行；但 Agent 建议的修复动作是给生产库加索引——DDL 触发审批护栏，任务挂起，审批请求连同证据链发给值班工程师。",
+  result:"Runtime 没有替人做决定：它把证据链、影响面、建议整理好，等审批结果。同时预算余量告警已亮黄灯。"},
+ {label:"STOP 06 · DELIVER",title:"交付：报告与回放",
+  board:[
+   {t:"根因：订单表 800 万行，查询未命中索引",st:"done"},
+   {t:"建议：加索引（待人工审批）· 附证据链",st:"done"},
+   {t:"Trace t-9f31：14 轮 · 412K token · 6 次工具调用",st:"done"}],
+  action:"Orchestrator 合成最终报告：事实（慢 SQL + 执行计划）、推测（数据量随订单增长）、待确认（加索引方案）分栏呈现，全部结论带证据出处。",
+  result:"任务交付，Trace 完整落盘。事后任何时刻，凭 t-9f31 都能复述全过程——这台 Runtime 达到了本篇的“能回放”标准。"}
+];
+let ri=0;
+const $=id=>document.getElementById(id);
+const marks={done:["✓","#315f4b"],doing:["▶","#a96d28"],todo:["○","#697268"],failed:["✗","#b77b53"]};
+function renderRound(){
+ const r=rounds[ri];
+ $("simLabel").textContent=r.label;
+ $("simCount").textContent=`第 ${ri+1} / ${rounds.length} 站`;
+ $("simTitle").textContent=r.title;
+ $("planBoard").innerHTML=r.board.map(s=>{const m=marks[s.st];return `<div><span class="st" style="color:${m[1]}">${m[0]}</span> ${s.t}</div>`}).join("");
+ $("simAction").textContent=r.action;
+ $("simResult").textContent=r.result;
+ document.querySelectorAll("#simProgress span").forEach((el,i)=>el.classList.toggle("active",i<=ri));
+ $("prevBtn").disabled=ri===0;$("nextBtn").disabled=ri===rounds.length-1;
+}
+$("prevBtn").addEventListener("click",()=>{ri--;renderRound()});
+$("nextBtn").addEventListener("click",()=>{ri++;renderRound()});
+$("resetBtn").addEventListener("click",()=>{ri=0;renderRound()});
+renderRound();
+const quiz=[
+ {q:"Agent Runtime 的核心职责是什么？",opts:["让模型生成更长的答案","把模型能力装配成可运行、可观测、可控的服务，控制权握在程序手里","替代大模型完成推理"],a:1,why:"正确。模型负责想，Runtime 负责装、扛、看、刹——可靠性、安全性、可观测性全是工程职责。"},
+ {q:"一次线上任务出了问题，正确的第一步是什么？",opts:["重新跑一遍任务碰运气","凭同一个 TraceID 回放每轮请求、工具调用与规划变更，定位是哪一层坏的","直接升级模型版本"],a:1,why:"正确。做不到回放的 Runtime 等于没有观测；先看 Trace，再改组件。"},
+ {q:"关于护栏，哪个说法是对的？",opts:["在提示词里写“请不要超预算”就够了","预算、轮数、超时、审批必须由程序强制执行，散落在业务代码里等于没有","护栏越多越好，不需要留降级路径"],a:1,why:"正确。护栏要做成横切的一层、由程序强制；靠提示词约束预算是许愿，不是工程。"}
+];
+let qi=0,selected=-1;
+function renderQuiz(){
+ const q=quiz[qi];$("qTitle").textContent=q.q;$("options").innerHTML="";
+ $("feedback").textContent="";$("checkBtn").disabled=false;$("nextBtn2").disabled=true;selected=-1;
+ document.querySelector("#quizBox .sim-label").textContent=`QUESTION ${String(qi+1).padStart(2,"0")} / 03`;
+ q.opts.forEach((o,i)=>{const label=document.createElement("label");label.style.cssText="display:flex;gap:10px;align-items:center;padding:10px 12px;margin:8px 0;border:1px solid var(--line);border-radius:9px;cursor:pointer;background:#fffefa;font-size:14px";
+ const radio=document.createElement("input");radio.type="radio";radio.name="answer";radio.value=i;radio.addEventListener("change",()=>selected=i);label.append(radio,document.createTextNode(o));$("options").append(label)});
+}
+$("checkBtn").addEventListener("click",()=>{if(selected<0){$("feedback").textContent="请先选择一个答案。";return}const q=quiz[qi];$("feedback").textContent=(selected===q.a?"回答正确。":"这题还需要再想一想。")+q.why;$("checkBtn").disabled=true;$("nextBtn2").disabled=false});
+$("nextBtn2").addEventListener("click",()=>{qi=(qi+1)%quiz.length;renderQuiz()});
+renderQuiz();
+</script>
+</body>
+</html>

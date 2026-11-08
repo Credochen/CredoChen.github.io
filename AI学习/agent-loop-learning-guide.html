@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light">
+<title>Agent Loop｜从零理解智能体循环</title>
+<style>
+:root{
+  --ink:#20251f;--muted:#697268;--paper:#f5f3ec;--card:#fffefa;
+  --line:#dedfd5;--green:#315f4b;--green-soft:#e8efe9;
+  --amber:#a96d28;--amber-soft:#f7efe2;--blue:#416a8b;--blue-soft:#eaf0f5;
+  --purple:#75618d;--purple-soft:#f0ecf5;--shadow:0 12px 35px rgba(36,45,35,.07);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.8}
+a{color:var(--green);text-decoration:none}
+.shell{max-width:1120px;margin:auto;padding:0 28px}
+.hero{padding:76px 0 56px;background:
+radial-gradient(circle at 82% 18%,rgba(49,95,75,.12),transparent 28%),
+linear-gradient(135deg,#f8f6ef 0%,#eeeee5 100%);border-bottom:1px solid var(--line)}
+.kicker{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--green);font-weight:750}
+h1{font-family:Georgia,"Songti SC","SimSun",serif;font-size:clamp(42px,7vw,76px);line-height:1.08;letter-spacing:-.04em;margin:18px 0}
+.subtitle{font-size:19px;color:#586259;max-width:700px}
+.hero-meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px}
+.pill{border:1px solid #cbd3c9;border-radius:999px;padding:5px 12px;font-size:12px;color:#506154;background:rgba(255,255,255,.45)}
+.hero-art{margin-top:44px;background:#fffefa;border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:var(--shadow)}
+.hero-art svg{width:100%;height:auto;display:block}
+.layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:54px;padding-top:48px;padding-bottom:90px}
+.toc{position:sticky;top:24px;align-self:start;border-left:1px solid var(--line);padding:8px 0 8px 18px}
+.toc strong{font-size:11px;letter-spacing:.16em;color:var(--muted);display:block;margin-bottom:12px}
+.toc a{display:block;font-size:13px;color:#737b72;padding:5px 0}
+.toc a:hover{color:var(--green)}
+main{min-width:0}
+section{margin:0 0 64px;scroll-margin-top:24px}
+.eyebrow{font-size:11px;letter-spacing:.18em;color:var(--green);font-weight:800}
+h2{font-family:Georgia,"Songti SC","SimSun",serif;font-size:32px;line-height:1.3;margin:8px 0 18px;letter-spacing:-.02em}
+h3{font-size:18px;margin:26px 0 10px}
+p{margin:12px 0;color:#454d45}
+.lead{font-size:18px;color:#3d493f}
+.callout{border-left:3px solid var(--green);background:var(--green-soft);padding:17px 20px;border-radius:0 12px 12px 0;margin:22px 0}
+.callout strong{color:var(--green)}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:22px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:18px;box-shadow:0 4px 16px rgba(30,40,30,.025)}
+.card .num{font-size:11px;letter-spacing:.15em;color:var(--muted);font-weight:800}
+.card h3{margin:7px 0 4px}
+.card p{font-size:14px;margin:5px 0 0}
+.tag{display:inline-block;font-size:11px;padding:3px 8px;border-radius:6px;background:var(--green-soft);color:var(--green);font-weight:700}
+.diagram{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin:22px 0;overflow:hidden}
+.diagram svg{width:100%;height:auto;display:block}
+.caption{font-size:12px;color:var(--muted);text-align:center;margin-top:10px}
+.steps{display:grid;gap:10px;margin:20px 0}
+.step{display:grid;grid-template-columns:44px 1fr;gap:13px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.stepno{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--green-soft);color:var(--green);font-weight:800}
+.step strong{display:block;margin-bottom:2px}
+.step p{font-size:14px;margin:0}
+table{width:100%;border-collapse:collapse;margin:18px 0;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:14px}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#eeefe8;color:#536052;font-size:12px;letter-spacing:.04em}
+tr:last-child td{border-bottom:0}
+pre{background:#202923;color:#e7eee7;border-radius:14px;padding:20px;overflow:auto;font-size:13px;line-height:1.7;box-shadow:var(--shadow)}
+code{font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+.inline-code{background:#e9ece5;padding:2px 5px;border-radius:5px;font-size:.9em}
+.note{font-size:13px;color:var(--muted)}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.compare{padding:18px;border-radius:14px;border:1px solid var(--line);background:var(--card)}
+.compare h3{margin:0 0 8px}
+.compare.bad{border-top:3px solid #b77b53}
+.compare.good{border-top:3px solid var(--green)}
+.simulator{border:1px solid var(--line);background:var(--card);border-radius:18px;padding:22px;margin:24px 0;box-shadow:var(--shadow)}
+.sim-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.progress{display:flex;gap:5px;margin:16px 0 22px}
+.progress span{height:5px;flex:1;background:#e5e7df;border-radius:9px}
+.progress span.active{background:var(--green)}
+.sim-label{font-size:11px;letter-spacing:.16em;color:var(--green);font-weight:800}
+.sim-title{font:26px Georgia,"Songti SC",serif;margin:5px 0 12px}
+.sim-block{padding:14px 16px;border-radius:10px;margin:10px 0}
+.sim-block.action{background:var(--amber-soft)}
+.sim-block.result{background:var(--green-soft)}
+.sim-block small{display:block;color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.08em;margin-bottom:3px}
+.sim-controls{display:flex;gap:10px;margin-top:18px}
+button{border:1px solid var(--green);background:var(--green);color:white;padding:10px 18px;border-radius:9px;font-size:13px;font-weight:700;cursor:pointer}
+button.secondary{background:transparent;color:var(--green)}
+button:disabled{opacity:.35;cursor:not-allowed}
+.loop-list{counter-reset:item;display:grid;gap:10px}
+.loop-item{display:flex;gap:12px;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.loop-item b{color:var(--green);min-width:112px}
+.footer{background:#e9e9df;border-top:1px solid var(--line);padding:30px 0;color:#697268;font-size:12px}
+@media(max-width:800px){.layout{grid-template-columns:1fr;gap:20px}.toc{position:static;display:flex;gap:12px;overflow:auto;border-left:0;border-bottom:1px solid var(--line);padding:0 0 12px}.toc strong{display:none}.toc a{white-space:nowrap}.cards,.two-col{grid-template-columns:1fr}.hero{padding-top:48px}.shell{padding:0 18px}}
+@media print{body{background:white}.toc,.sim-controls{display:none}.layout{display:block}.hero{padding:30px 0}.card,.diagram,.simulator{break-inside:avoid;box-shadow:none}section{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="shell">
+    <div class="kicker">AI Agent · Fundamental Concepts / 01</div>
+    <h1>Agent Loop</h1>
+    <div class="subtitle">从“回答一个问题”到“自己完成一件事”<br>用最直观的方式，理解智能体如何思考、行动、观察，再决定下一步。</div>
+    <div class="hero-meta"><span class="pill">入门教程</span><span class="pill">适合 Go 开发者</span><span class="pill">约 15 分钟</span><span class="pill">离线可读</span></div>
+    <div class="hero-art">
+      <svg viewBox="0 0 900 210" role="img" aria-label="Agent Loop 四阶段循环示意图">
+        <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6" fill="none" stroke="#8b998d" stroke-width="1.2"/></marker></defs>
+        <path d="M210 83 H270 M420 83 H480 M630 83 H690" stroke="#8b998d" stroke-width="1.6" marker-end="url(#arrow)"/>
+        <path d="M765 130 C765 190 135 190 135 130" fill="none" stroke="#8b998d" stroke-width="1.6" stroke-dasharray="5 5" marker-end="url(#arrow)"/>
+        <g><rect x="35" y="35" width="175" height="95" rx="14" fill="#e8efe9" stroke="#c9d8cc"/><text x="122" y="72" text-anchor="middle" font-size="13" fill="#315f4b" font-weight="700">01 · THINK</text><text x="122" y="99" text-anchor="middle" font-size="20" fill="#20251f">思考</text></g>
+        <g><rect x="270" y="35" width="150" height="95" rx="14" fill="#f7efe2" stroke="#e5d4b9"/><text x="345" y="72" text-anchor="middle" font-size="13" fill="#a96d28" font-weight="700">02 · ACT</text><text x="345" y="99" text-anchor="middle" font-size="20" fill="#20251f">行动</text></g>
+        <g><rect x="480" y="35" width="150" height="95" rx="14" fill="#eaf0f5" stroke="#cbd8e2"/><text x="555" y="72" text-anchor="middle" font-size="13" fill="#416a8b" font-weight="700">03 · OBSERVE</text><text x="555" y="99" text-anchor="middle" font-size="20" fill="#20251f">观察</text></g>
+        <g><rect x="690" y="35" width="175" height="95" rx="14" fill="#f0ecf5" stroke="#d8cde4"/><text x="777" y="72" text-anchor="middle" font-size="13" fill="#75618d" font-weight="700">04 · REPEAT</text><text x="777" y="99" text-anchor="middle" font-size="20" fill="#20251f">继续 / 结束</text></g>
+        <text x="450" y="202" text-anchor="middle" font-size="12" fill="#697268">根据观察结果，决定下一步；直到完成、失败或需要人工介入</text>
+      </svg>
+    </div>
+  </div>
+</header>
+
+<div class="shell layout">
+<nav class="toc" aria-label="目录">
+  <strong>CONTENTS</strong>
+  <a href="#s1">01 先理解是什么</a><a href="#s2">02 四个核心动作</a><a href="#s3">03 为什么是循环</a><a href="#s4">04 工具调用机制</a><a href="#s5">05 完整案例</a><a href="#s6">06 何时停止</a><a href="#s7">07 ReAct 的关系</a><a href="#s8">08 Go 实现骨架</a><a href="#s9">09 知识地图</a><a href="#quiz">自测一下</a>
+</nav>
+
+<main>
+<section id="s1">
+  <div class="eyebrow">01 / THE BIG IDEA</div>
+  <h2>先理解：普通 AI 和 Agent 有什么区别？</h2>
+  <p class="lead">普通 AI 通常是“你问一次，它答一次”；Agent 则可以围绕一个目标，反复调用工具、读取结果、调整下一步，直到任务完成。</p>
+  <div class="two-col">
+    <div class="compare bad"><h3>普通问答</h3><p>你问：“帮我检查 PHP 项目是否兼容 PHP 7.4。”</p><p>AI 根据已有知识告诉你检查方法，但它不一定真的读取了你的项目。</p><span class="tag">回答建议</span></div>
+    <div class="compare good"><h3>Agent 执行任务</h3><p>AI 查看目录、读取代码、运行静态检查、分析报错，再根据结果决定是否继续检查。</p><span class="tag">实际执行</span></div>
+  </div>
+  <div class="callout"><strong>一句话记忆：</strong>Agent Loop 就是让 AI 在“思考 → 行动 → 观察结果 → 再思考”之间不断循环，而不是只生成一次答案。</div>
+</section>
+
+<section id="s2">
+  <div class="eyebrow">02 / FOUR MOVEMENTS</div>
+  <h2>Agent Loop 循环的四个动作</h2>
+  <p>先把这四个英文词记下来。后面学习工具调用、任务规划、反思机制，都会反复遇到它们。</p>
+  <div class="cards">
+    <div class="card"><div class="num">01 · THINK</div><h3>思考</h3><p>理解当前目标和已有信息，判断下一步最合适做什么。</p></div>
+    <div class="card"><div class="num">02 · ACT</div><h3>行动</h3><p>选择并调用一个工具，例如读文件、查数据库、执行命令。</p></div>
+    <div class="card"><div class="num">03 · OBSERVE</div><h3>观察</h3><p>接收工具返回的结果，包括成功数据、错误信息或超时。</p></div>
+    <div class="card"><div class="num">04 · REPEAT</div><h3>继续或结束</h3><p>把新结果放回上下文，再让模型判断：继续做，还是已经完成？</p></div>
+  </div>
+  <div class="diagram">
+    <svg viewBox="0 0 760 300" role="img" aria-label="四阶段 Agent Loop 流程">
+      <defs><marker id="arr2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="none" stroke="#7d8a7e" stroke-width="1.4"/></marker></defs>
+      <rect x="275" y="10" width="210" height="55" rx="12" fill="#e8efe9" stroke="#c9d8cc"/><text x="380" y="33" text-anchor="middle" font-size="12" fill="#315f4b" font-weight="700">THINK</text><text x="380" y="52" text-anchor="middle" font-size="15" fill="#20251f">决定下一步</text>
+      <path d="M380 65 V105" stroke="#7d8a7e" stroke-width="1.5" marker-end="url(#arr2)"/>
+      <rect x="275" y="108" width="210" height="55" rx="12" fill="#f7efe2" stroke="#e5d4b9"/><text x="380" y="131" text-anchor="middle" font-size="12" fill="#a96d28" font-weight="700">ACT</text><text x="380" y="150" text-anchor="middle" font-size="15" fill="#20251f">调用工具</text>
+      <path d="M380 163 V203" stroke="#7d8a7e" stroke-width="1.5" marker-end="url(#arr2)"/>
+      <rect x="275" y="206" width="210" height="55" rx="12" fill="#eaf0f5" stroke="#cbd8e2"/><text x="380" y="229" text-anchor="middle" font-size="12" fill="#416a8b" font-weight="700">OBSERVE</text><text x="380" y="248" text-anchor="middle" font-size="15" fill="#20251f">读取执行结果</text>
+      <path d="M485 233 H625 V38 H490" fill="none" stroke="#7d8a7e" stroke-width="1.5" marker-end="url(#arr2)"/>
+      <text x="640" y="135" font-size="12" fill="#697268">继续循环</text>
+      <path d="M275 233 H135 V286 H380" fill="none" stroke="#7d8a7e" stroke-width="1.5" stroke-dasharray="4 4"/>
+      <text x="145" y="220" font-size="12" fill="#697268">完成 / 失败</text>
+      <text x="380" y="294" text-anchor="middle" font-size="12" fill="#697268">输出结果并退出循环</text>
+    </svg>
+    <div class="caption">简化示意：实际运行中，模型可能一次请求多个工具，也可能直接回答而不调用工具。</div>
+  </div>
+</section>
+
+<section id="s3">
+  <div class="eyebrow">03 / WHY A LOOP</div>
+  <h2>为什么叫 Loop（循环）？</h2>
+  <p>你熟悉 Go 的 <code class="inline-code">for</code> 循环。普通循环按代码里写好的步骤执行；Agent Loop 的特别之处在于：每一轮下一步做什么，可以由大模型根据最新结果动态决定。</p>
+<pre><code>for {
+    // 把任务、历史消息和工具结果交给模型
+    response := llm.Generate(messages)
+
+    // 模型认为任务完成，返回最终答案
+    if response.IsFinal() {
+        return response.Content
+    }
+
+    // 模型请求调用工具
+    if response.HasToolCall() {
+        result := tools.Execute(response.ToolCall)
+
+        // 把工具结果加入消息历史
+        messages = append(messages, result)
+    }
+}</code></pre>
+  <p class="note">这是教学伪代码，不是可直接运行的完整实现。真实项目还需要处理模型消息协议、工具参数校验、异常、超时、并发工具调用、上下文裁剪和权限控制。</p>
+  <div class="callout"><strong>核心区别：</strong>传统循环的下一步通常由程序员提前写死；Agent Loop 的下一步通常由模型根据上下文生成决策，再由 Runtime 执行。</div>
+</section>
+
+<section id="s4">
+  <div class="eyebrow">04 / TOOL CALLING</div>
+  <h2>模型是怎么调用工具的？</h2>
+  <p>假设你给 Agent 提供三个工具：</p>
+  <table><thead><tr><th>工具</th><th>用途</th><th>Go 中可能对应</th></tr></thead><tbody>
+    <tr><td><code>list_files</code></td><td>查看项目目录</td><td><code>func ListFiles(path string)</code></td></tr>
+    <tr><td><code>read_file</code></td><td>读取文件内容</td><td><code>func ReadFile(path string)</code></td></tr>
+    <tr><td><code>execute_command</code></td><td>执行受控命令</td><td><code>func ExecuteCommand(cmd string)</code></td></tr>
+  </tbody></table>
+  <p>当用户说“检查 Go 项目是否有 SQL 注入风险”，模型可能决定先查看目录，并返回一个结构化的工具调用请求：</p>
+<pre><code>{
+  "type": "tool_call",
+  "name": "list_files",
+  "arguments": {
+    "path": "./"
+  }
+}</code></pre>
+  <p>这只是一个请求，不代表模型已经访问了你的电脑。真正执行工具的是 Agent Runtime。</p>
+  <div class="steps">
+    <div class="step"><div class="stepno">1</div><div><strong>模型提出工具调用</strong><p>模型根据任务和工具说明，选择工具并生成参数。</p></div></div>
+    <div class="step"><div class="stepno">2</div><div><strong>Runtime 接收并校验</strong><p>检查工具是否存在、参数是否合法、当前用户是否有权限。</p></div></div>
+    <div class="step"><div class="stepno">3</div><div><strong>Runtime 执行工具</strong><p>调用对应 Go 函数，执行文件读取、数据库查询或其他操作。</p></div></div>
+    <div class="step"><div class="stepno">4</div><div><strong>结果交还模型</strong><p>把工具结果作为新的消息加入上下文，让模型决定下一步。</p></div></div>
+  </div>
+  <div class="callout"><strong>一定要分清：</strong>LLM 负责决定“做什么”；Agent Runtime 负责判断“能不能做”以及“如何执行”；Tool 负责真正干活。</div>
+</section>
+
+<section id="s5">
+  <div class="eyebrow">05 / A REALISTIC EXAMPLE</div>
+  <h2>完整案例：让 Agent 排查 MariaDB 故障</h2>
+  <p>用户的目标是：“帮我检查 MariaDB 为什么连接不上。”Agent 可以使用进程检查、端口检查、SQL 查询和日志读取工具。</p>
+  <table><thead><tr><th>轮次</th><th>模型当前判断</th><th>工具结果</th></tr></thead><tbody>
+    <tr><td>1</td><td>先检查数据库进程</td><td>进程存在</td></tr>
+    <tr><td>2</td><td>检查 3306 端口</td><td>端口正常监听</td></tr>
+    <tr><td>3</td><td>尝试执行 <code>SELECT 1</code></td><td>连接失败</td></tr>
+    <tr><td>4</td><td>读取数据库错误日志</td><td>提示连接数达到上限</td></tr>
+    <tr><td>5</td><td>查询当前连接数</td><td>发现连接数达到配置上限</td></tr>
+    <tr><td>6</td><td>整理证据和可能原因</td><td>输出诊断报告</td></tr>
+  </tbody></table>
+  <p>如果第 3 轮连接成功，Agent 可能就直接结束；如果失败，它才继续排查日志。这说明步骤不是完全固定的，而是受观察结果影响。</p>
+  <div class="callout"><strong>工程上的提醒：</strong>Agent 的判断可能出错。比如“连接数达到上限”只是一个发现，不一定已经证明根因是连接泄漏。报告应区分事实、推测和待验证事项。</div>
+</section>
+
+<section id="s6">
+  <div class="eyebrow">06 / STOP CONDITIONS</div>
+  <h2>什么时候应该停止循环？</h2>
+  <p>没有停止条件的 Agent，可能不断调用模型和工具，产生费用、重复操作，甚至造成破坏。至少要考虑这些退出条件：</p>
+  <table><thead><tr><th>停止条件</th><th>解释</th></tr></thead><tbody>
+    <tr><td>任务完成</td><td>已经获得足够证据，可以给出结果。</td></tr>
+    <tr><td>达到最大轮数</td><td>例如最多执行 15 轮，防止无限循环。</td></tr>
+    <tr><td>超过总超时</td><td>任务超过允许的总执行时间。</td></tr>
+    <tr><td>不可恢复错误</td><td>工具连续失败或环境不可用。</td></tr>
+    <tr><td>需要人工批准</td><td>重启生产服务、删除文件、修改数据库等高风险动作。</td></tr>
+    <tr><td>用户取消</td><td>用户主动要求停止。</td></tr>
+  </tbody></table>
+  <p>建议把最大轮数、总超时、单工具超时、最大工具调用次数、预算上限和人工审批策略都做成 Runtime 的配置，而不是只依赖模型“自觉停止”。</p>
+</section>
+
+<section id="s7">
+  <div class="eyebrow">07 / REACT</div>
+  <h2>Agent Loop 和 ReAct 是什么关系？</h2>
+  <p>学习 Agent 时，你很快会遇到 <strong>ReAct</strong>，它来自 Reasoning（推理）与 Acting（行动）的组合思想，强调推理与行动交替进行，并利用行动结果继续推理。</p>
+  <div class="loop-list">
+    <div class="loop-item"><b>Thought</b><span>我应该先查看 CPU 使用率。</span></div>
+    <div class="loop-item"><b>Action</b><span>调用工具执行 <code>top</code>。</span></div>
+    <div class="loop-item"><b>Observation</b><span>CPU 使用率达到 95%。</span></div>
+    <div class="loop-item"><b>Thought</b><span>需要找出占用 CPU 最高的进程。</span></div>
+    <div class="loop-item"><b>Action</b><span>调用工具执行 <code>ps aux</code>。</span></div>
+    <div class="loop-item"><b>Observation</b><span>发现 PHP-FPM 进程占用较高。</span></div>
+    <div class="loop-item"><b>Final</b><span>整理排查发现和下一步建议。</span></div>
+  </div>
+  <table><thead><tr><th>概念</th><th>关注点</th></tr></thead><tbody>
+    <tr><td>Agent Loop</td><td>Agent 如何循环运行、接收结果、决定继续或退出。</td></tr>
+    <tr><td>ReAct</td><td>如何组织推理与行动，让行动结果影响后续推理。</td></tr>
+  </tbody></table>
+  <p class="note">ReAct 是实现 Agent 行为的一种经典思路；Agent Loop 是更宽泛的运行控制机制。二者有关联，但不是同一个概念。</p>
+</section>
+
+<section id="s8">
+  <div class="eyebrow">08 / BUILD WITH GO</div>
+  <h2>用 Go 实现时，应该怎样拆分？</h2>
+  <p>建议先不要急着做多 Agent，也不要一开始就做复杂规划。先把一个可控的单 Agent Loop 写扎实。</p>
+<pre><code>type AgentConfig struct {
+    MaxIterations int
+    Timeout       time.Duration
+}
+
+type Agent struct {
+    LLM    LLMClient
+    Tools  ToolRegistry
+    Config AgentConfig
+}
+
+func (a *Agent) Run(ctx context.Context, task string) (string, error) {
+    // 1. 初始化消息上下文
+    // 2. 循环请求 LLM
+    // 3. 如果返回最终答案，则结束
+    // 4. 如果返回 Tool Call，则校验并执行
+    // 5. 把工具结果追加到消息上下文
+    // 6. 继续下一轮，直到退出条件触发
+    return "", nil
+}</code></pre>
+  <h3>推荐的模块边界</h3>
+  <table><thead><tr><th>模块</th><th>职责</th></tr></thead><tbody>
+    <tr><td><code>AgentLoop</code></td><td>控制轮次、超时、停止条件和整体流程。</td></tr>
+    <tr><td><code>LLMClient</code></td><td>封装模型 API、消息格式和响应解析。</td></tr>
+    <tr><td><code>ToolRegistry</code></td><td>注册工具、查询工具定义、按名称分发。</td></tr>
+    <tr><td><code>ToolExecutor</code></td><td>参数校验、权限检查、执行工具、标准化错误。</td></tr>
+    <tr><td><code>ContextManager</code></td><td>管理消息历史、工具结果和上下文长度。</td></tr>
+    <tr><td><code>ApprovalManager</code></td><td>处理高风险工具的人工确认。</td></tr>
+    <tr><td><code>Trace / Logger</code></td><td>记录每轮模型请求、工具调用、耗时和错误。</td></tr>
+  </tbody></table>
+  <div class="callout"><strong>安全底线：</strong>不要让模型生成一段 Shell 字符串就直接执行。工具应尽量做成明确、有限、可授权的能力；生产环境中的重启、删除、写库等动作必须有权限边界和审批机制。</div>
+</section>
+
+<section id="s9">
+  <div class="eyebrow">09 / LEARNING PATH</div>
+  <h2>学完 Agent Loop，下一步学什么？</h2>
+  <p>按下面的顺序推进，会比较容易形成完整知识体系：</p>
+  <div class="steps">
+    <div class="step"><div class="stepno">01</div><div><strong>Agent Loop</strong><p>理解思考、行动、观察和停止机制。<span class="tag">本节</span></p></div></div>
+    <div class="step"><div class="stepno">02</div><div><strong>Tool Calling</strong><p>让模型调用 Go 函数、文件系统、Shell 和数据库。</p></div></div>
+    <div class="step"><div class="stepno">03</div><div><strong>Context Management</strong><p>管理消息历史、工具结果、上下文长度与压缩。</p></div></div>
+    <div class="step"><div class="stepno">04</div><div><strong>Planning</strong><p>把复杂目标拆解为步骤，并处理步骤依赖。</p></div></div>
+    <div class="step"><div class="stepno">05</div><div><strong>Reflection</strong><p>检查结果、识别错误、决定是否重试或修正。</p></div></div>
+    <div class="step"><div class="stepno">06</div><div><strong>Multi-Agent</strong><p>理解多个 Agent 的分工、协作与结果汇总。</p></div></div>
+    <div class="step"><div class="stepno">07</div><div><strong>Agent Runtime</strong><p>将上述能力组合成可运行、可观测、可控的 Go Agent。</p></div></div>
+  </div>
+</section>
+
+<section id="quiz">
+  <div class="eyebrow">CHECK YOUR UNDERSTANDING</div>
+  <h2>自测一下：你真的理解了吗？</h2>
+  <p>选择答案后点击“检查答案”，看看是否掌握了本节的关键概念。</p>
+  <div class="simulator" id="quizBox">
+    <div class="sim-label">QUESTION 01 / 03</div>
+    <div class="sim-title" id="qTitle">Agent Loop 最核心的作用是什么？</div>
+    <div id="options"></div>
+    <div class="sim-controls"><button id="checkBtn" type="button">检查答案</button><button class="secondary" id="nextBtn" type="button" disabled>下一题</button></div>
+    <p id="feedback" class="note" aria-live="polite"></p>
+  </div>
+</section>
+
+<section>
+  <div class="callout">
+    <strong>本节最后记住这句话：</strong><br>
+    LLM 是负责理解与决策的大脑；Tool 是执行实际操作的手脚；Agent Loop 则把思考、行动和反馈连接成一个持续工作的过程。真正可靠的 Agent，还必须有权限控制、错误处理、超时和明确的停止条件。
+  </div>
+</section>
+</main>
+</div>
+<footer class="footer"><div class="shell">AI Agent 学习知识库 · Fundamental Concepts 01<br>本资料为入门教学内容，代码片段用于解释架构思想，落地时请结合所使用模型的 API 协议实现。</div></footer>
+<script>
+const stages=[
+ {name:"THINK · 思考",desc:"我需要先查看服务器 CPU 使用率。",action:"执行 top 命令",result:"CPU 使用率 95%，明显偏高。",next:"根据结果，继续查找高占用进程。"},
+ {name:"ACT · 行动",desc:"CPU 已经偏高，我需要找出占用最高的进程。",action:"执行 ps aux --sort=-%cpu",result:"发现 php-fpm 进程占用 CPU 最高。",next:"进一步检查 PHP-FPM 的状态和日志。"},
+ {name:"OBSERVE · 观察",desc:"需要确认 PHP-FPM 为什么占用高。",action:"检查 PHP-FPM 日志",result:"发现大量请求集中在同一个接口。",next:"已经找到异常线索，可以整理报告。"},
+ {name:"STOP · 结束",desc:"当前证据足以形成初步诊断，不应继续盲目调用工具。",action:"生成诊断报告",result:"定位到异常接口请求集中；根因仍需结合业务代码进一步验证。",next:"任务完成，退出循环。"}
+];
+let current=0;
+const $=id=>document.getElementById(id);
+function renderStage(){
+ const s=stages[current];$("stageName").textContent=s.name;$("stageDesc").textContent=s.desc;$("stageAction").textContent=s.action;$("stageResult").textContent=s.result;$("stageNext").textContent=s.next;
+ $("stageCount").textContent=`第 ${current+1} / ${stages.length} 轮`;
+ document.querySelectorAll("#stageProgress span").forEach((el,i)=>el.classList.toggle("active",i<=current));
+ $("prevStage").disabled=current===0;$("nextStage").disabled=current===stages.length-1;
+}
+const quiz=[
+ {q:"Agent Loop 最核心的作用是什么？",opts:["让模型一次生成更长的答案","让模型根据执行结果反复决策，直到完成或退出","让模型不再需要工具"],a:1,why:"正确。Agent Loop 把模型决策、工具执行和结果反馈连接起来。"},
+ {q:"模型返回 Tool Call 后，通常是谁真正执行工具？",opts:["大模型自己直接访问服务器","Agent Runtime / 工具执行层","用户的浏览器自动执行"],a:1,why:"正确。模型提出调用请求，Runtime 校验权限并执行实际工具。"},
+ {q:"为什么 Agent Loop 必须有最大轮数、超时等限制？",opts:["避免无限循环、费用失控和重复操作","让模型回答得更有创意","因为工具只能调用一次"],a:0,why:"正确。退出条件是可靠 Agent 的基本工程保障。"}
+];
+let qi=0,selected=-1,checked=false;
+function renderQuiz(){
+ const q=quiz[qi];$("qTitle").textContent=q.q;$("options").innerHTML="";
+ $("feedback").textContent="";$("checkBtn").disabled=false;$("nextBtn").disabled=true;selected=-1;checked=false;
+ document.querySelector(".sim-label").textContent=`QUESTION ${String(qi+1).padStart(2,"0")} / 03`;
+ q.opts.forEach((o,i)=>{const label=document.createElement("label");label.style.cssText="display:flex;gap:10px;align-items:center;padding:10px 12px;margin:8px 0;border:1px solid var(--line);border-radius:9px;cursor:pointer;background:#fffefa;font-size:14px";
+ const radio=document.createElement("input");radio.type="radio";radio.name="answer";radio.value=i;radio.addEventListener("change",()=>selected=i);label.append(radio,document.createTextNode(o));$("options").append(label)});
+}
+$("checkBtn").addEventListener("click",()=>{if(selected<0){$("feedback").textContent="请先选择一个答案。";return}checked=true;const q=quiz[qi];$("feedback").textContent=(selected===q.a?"回答正确。":"这题还需要再想一想。")+q.why;$("checkBtn").disabled=true;$("nextBtn").disabled=false});
+$("nextBtn").addEventListener("click",()=>{qi=(qi+1)%quiz.length;renderQuiz()});
+renderQuiz();
+</script>
+</body>
+</html>

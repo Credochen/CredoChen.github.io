@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light">
+<title>Reflection｜让 Agent 自己发现错误</title>
+<style>
+:root{
+  --ink:#20251f;--muted:#697268;--paper:#f5f3ec;--card:#fffefa;
+  --line:#dedfd5;--green:#315f4b;--green-soft:#e8efe9;
+  --amber:#a96d28;--amber-soft:#f7efe2;--blue:#416a8b;--blue-soft:#eaf0f5;
+  --purple:#75618d;--purple-soft:#f0ecf5;--shadow:0 12px 35px rgba(36,45,35,.07);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.8}
+a{color:var(--green);text-decoration:none}
+.shell{max-width:1120px;margin:auto;padding:0 28px}
+.hero{padding:76px 0 56px;background:
+radial-gradient(circle at 82% 18%,rgba(49,95,75,.12),transparent 28%),
+linear-gradient(135deg,#f8f6ef 0%,#eeeee5 100%);border-bottom:1px solid var(--line)}
+.kicker{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--green);font-weight:750}
+h1{font-family:Georgia,"Songti SC","SimSun",serif;font-size:clamp(42px,7vw,76px);line-height:1.08;letter-spacing:-.04em;margin:18px 0}
+.subtitle{font-size:19px;color:#586259;max-width:700px}
+.hero-meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px}
+.pill{border:1px solid #cbd3c9;border-radius:999px;padding:5px 12px;font-size:12px;color:#506154;background:rgba(255,255,255,.45)}
+.hero-art{margin-top:44px;background:#fffefa;border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:var(--shadow)}
+.hero-art svg{width:100%;height:auto;display:block}
+.layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:54px;padding-top:48px;padding-bottom:90px}
+.toc{position:sticky;top:24px;align-self:start;border-left:1px solid var(--line);padding:8px 0 8px 18px}
+.toc strong{font-size:11px;letter-spacing:.16em;color:var(--muted);display:block;margin-bottom:12px}
+.toc a{display:block;font-size:13px;color:#737b72;padding:5px 0}
+.toc a:hover{color:var(--green)}
+main{min-width:0}
+section{margin:0 0 64px;scroll-margin-top:24px}
+.eyebrow{font-size:11px;letter-spacing:.18em;color:var(--green);font-weight:800}
+h2{font-family:Georgia,"Songti SC","SimSun",serif;font-size:32px;line-height:1.3;margin:8px 0 18px;letter-spacing:-.02em}
+h3{font-size:18px;margin:26px 0 10px}
+p{margin:12px 0;color:#454d45}
+.lead{font-size:18px;color:#3d493f}
+.callout{border-left:3px solid var(--green);background:var(--green-soft);padding:17px 20px;border-radius:0 12px 12px 0;margin:22px 0}
+.callout strong{color:var(--green)}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:22px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:18px;box-shadow:0 4px 16px rgba(30,40,30,.025)}
+.card .num{font-size:11px;letter-spacing:.15em;color:var(--muted);font-weight:800}
+.card h3{margin:7px 0 4px}
+.card p{font-size:14px;margin:5px 0 0}
+.tag{display:inline-block;font-size:11px;padding:3px 8px;border-radius:6px;background:var(--green-soft);color:var(--green);font-weight:700}
+.diagram{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin:22px 0;overflow:hidden}
+.diagram svg{width:100%;height:auto;display:block}
+.caption{font-size:12px;color:var(--muted);text-align:center;margin-top:10px}
+.steps{display:grid;gap:10px;margin:20px 0}
+.step{display:grid;grid-template-columns:44px 1fr;gap:13px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.stepno{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--green-soft);color:var(--green);font-weight:800}
+.step strong{display:block;margin-bottom:2px}
+.step p{font-size:14px;margin:0}
+table{width:100%;border-collapse:collapse;margin:18px 0;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:14px}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#eeefe8;color:#536052;font-size:12px;letter-spacing:.04em}
+tr:last-child td{border-bottom:0}
+pre{background:#202923;color:#e7eee7;border-radius:14px;padding:20px;overflow:auto;font-size:13px;line-height:1.7;box-shadow:var(--shadow)}
+code{font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+.inline-code{background:#e9ece5;padding:2px 5px;border-radius:5px;font-size:.9em}
+.note{font-size:13px;color:var(--muted)}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.compare{padding:18px;border-radius:14px;border:1px solid var(--line);background:var(--card)}
+.compare h3{margin:0 0 8px}
+.compare.bad{border-top:3px solid #b77b53}
+.compare.good{border-top:3px solid var(--green)}
+.simulator{border:1px solid var(--line);background:var(--card);border-radius:18px;padding:22px;margin:24px 0;box-shadow:var(--shadow)}
+.sim-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.progress{display:flex;gap:5px;margin:16px 0 22px}
+.progress span{height:5px;flex:1;background:#e5e7df;border-radius:9px}
+.progress span.active{background:var(--green)}
+.sim-label{font-size:11px;letter-spacing:.16em;color:var(--green);font-weight:800}
+.sim-title{font:26px Georgia,"Songti SC",serif;margin:5px 0 12px}
+.sim-block{padding:14px 16px;border-radius:10px;margin:10px 0}
+.sim-block.action{background:var(--amber-soft)}
+.sim-block.result{background:var(--green-soft)}
+.sim-block small{display:block;color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.08em;margin-bottom:3px}
+.sim-controls{display:flex;gap:10px;margin-top:18px}
+button{border:1px solid var(--green);background:var(--green);color:white;padding:10px 18px;border-radius:9px;font-size:13px;font-weight:700;cursor:pointer}
+button.secondary{background:transparent;color:var(--green)}
+button:disabled{opacity:.35;cursor:not-allowed}
+.loop-list{counter-reset:item;display:grid;gap:10px}
+.loop-item{display:flex;gap:12px;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.loop-item b{color:var(--green);min-width:112px}
+.plan-board{background:#fffefa;border:1px dashed var(--line);border-radius:10px;padding:12px 16px;margin:12px 0;font-size:13.5px;line-height:2.1}
+.plan-board .st{display:inline-block;width:22px;text-align:center;font-weight:800}
+.footer{background:#e9e9df;border-top:1px solid var(--line);padding:30px 0;color:#697268;font-size:12px}
+@media(max-width:800px){.layout{grid-template-columns:1fr;gap:20px}.toc{position:static;display:flex;gap:12px;overflow:auto;border-left:0;border-bottom:1px solid var(--line);padding:0 0 12px}.toc strong{display:none}.toc a{white-space:nowrap}.cards,.two-col{grid-template-columns:1fr}.hero{padding-top:48px}.shell{padding:0 18px}}
+@media print{body{background:white}.toc,.sim-controls{display:none}.layout{display:block}.hero{padding:30px 0}.card,.diagram,.simulator{break-inside:avoid;box-shadow:none}section{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="shell">
+    <div class="kicker">AI Agent · Fundamental Concepts / 05</div>
+    <h1>Reflection</h1>
+    <div class="subtitle">从“做完就交”到“交之前自己先过一遍”<br>理解 Agent 如何检查自己的产出、定位问题、决定重试还是收手。</div>
+    <div class="hero-meta"><span class="pill">入门教程</span><span class="pill">适合 Go 开发者</span><span class="pill">约 20 分钟</span><span class="pill">离线可读</span></div>
+    <div class="hero-art">
+      <svg viewBox="0 0 900 210" role="img" aria-label="Reflection 四阶段示意图">
+        <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6" fill="none" stroke="#8b998d" stroke-width="1.2"/></marker></defs>
+        <path d="M210 83 H270 M420 83 H480 M630 83 H690" stroke="#8b998d" stroke-width="1.6" marker-end="url(#arrow)"/>
+        <path d="M765 130 C765 190 135 190 135 130" fill="none" stroke="#8b998d" stroke-width="1.6" stroke-dasharray="5 5" marker-end="url(#arrow)"/>
+        <g><rect x="35" y="35" width="175" height="95" rx="14" fill="#e8efe9" stroke="#c9d8cc"/><text x="122" y="72" text-anchor="middle" font-size="13" fill="#315f4b" font-weight="700">01 · PRODUCE</text><text x="122" y="99" text-anchor="middle" font-size="20" fill="#20251f">产出结果</text></g>
+        <g><rect x="270" y="35" width="150" height="95" rx="14" fill="#f7efe2" stroke="#e5d4b9"/><text x="345" y="72" text-anchor="middle" font-size="13" fill="#a96d28" font-weight="700">02 · REVIEW</text><text x="345" y="99" text-anchor="middle" font-size="20" fill="#20251f">检查</text></g>
+        <g><rect x="480" y="35" width="150" height="95" rx="14" fill="#eaf0f5" stroke="#cbd8e2"/><text x="555" y="72" text-anchor="middle" font-size="13" fill="#416a8b" font-weight="700">03 · DIAGNOSE</text><text x="555" y="99" text-anchor="middle" font-size="20" fill="#20251f">找原因</text></g>
+        <g><rect x="690" y="35" width="175" height="95" rx="14" fill="#f0ecf5" stroke="#d8cde4"/><text x="777" y="72" text-anchor="middle" font-size="13" fill="#75618d" font-weight="700">04 · REVISE</text><text x="777" y="99" text-anchor="middle" font-size="20" fill="#20251f">修正 / 上报</text></g>
+        <text x="450" y="202" text-anchor="middle" font-size="12" fill="#697268">改完再验一遍，最多 N 轮；多轮仍不过，就该停下来交给人处理</text>
+      </svg>
+    </div>
+  </div>
+</header>
+
+<div class="shell layout">
+<nav class="toc" aria-label="目录">
+  <strong>CONTENTS</strong>
+  <a href="#s1">01 先理解是什么</a><a href="#s2">02 反思的三个动作</a><a href="#s3">03 拿什么标准反思</a><a href="#s4">04 两种反思时机</a><a href="#s5">05 完整案例</a><a href="#s6">06 修正不能无限循环</a><a href="#s7">07 让反思真正有用</a><a href="#s8">08 Go 实现骨架</a><a href="#s9">09 知识路径</a><a href="#sim">动手模拟</a><a href="#quiz">自测一下</a>
+</nav>
+
+<main>
+<section id="s1">
+  <div class="eyebrow">01 / THE BIG IDEA</div>
+  <h2>先理解：为什么“做完”不等于“做对”？</h2>
+  <p class="lead">Agent 执行完任务，只代表它“跑完了”；不代表结果是对的。Reflection 就是让 Agent 在交差之前，先自己当一遍验收员。</p>
+  <p>写代码的人都有这个习惯：提交之前自己先通读一遍，跑一下测试，看一眼输出。不是因为不信任自己，而是因为<strong>第一版产出里几乎总会藏着问题</strong>——人如此，模型更如此。它可能引用了不存在的字段、算错了边界、或者把推测写成了事实。</p>
+  <div class="two-col">
+    <div class="compare bad"><h3>没有反思：做完就交</h3><p>让 Agent 写一个金额分摊函数，它写完直接返回。调用方一跑：分摊后各商品金额加起来比实付多了一分钱。上线后这类问题只会更贵。</p><span class="tag">问题后置</span></div>
+    <div class="compare good"><h3>先反思：交前自检</h3><p>Agent 写完同一份代码，先跑一组测试：分摊总和必须等于订单实付。测试失败，它定位到舍入问题、修正、再跑，全绿之后才把代码交出来。</p><span class="tag">问题前置</span></div>
+  </div>
+  <div class="callout"><strong>一句话记忆：</strong>Planning 决定“往哪走”，Reflection 决定“刚才那步走得对不对”。一个是出发前的路线图，一个是每一步过后的回看。</div>
+</section>
+
+<section id="s2">
+  <div class="eyebrow">02 / THREE MOVEMENTS</div>
+  <h2>反思的三个动作：检查、找原因、修正</h2>
+  <p>Reflection 听起来玄，拆开就是三个可以落地执行的动作：</p>
+  <div class="cards">
+    <div class="card"><div class="num">01 · REVIEW</div><h3>检查</h3><p>对照标准审视产出：要求都满足了吗？有没有漏掉的边界？数字对得上吗？</p></div>
+    <div class="card"><div class="num">02 · DIAGNOSE</div><h3>找原因</h3><p>发现问题时，先定位“为什么错”，再动手改——避免症状修复。</p></div>
+    <div class="card"><div class="num">03 · REVISE</div><h3>修正</h3><p>带着原因改产出，然后回到第一步再查一遍，形成小循环。</p></div>
+    <div class="card"><div class="num">04 · REPORT</div><h3>上报</h3><p>修不动、拿不准、超出权限时，把发现原样交给人，而不是硬编一个答案。</p></div>
+  </div>
+  <p>注意第四个动作：反思的结论不一定是“我改”，也可能是“我搞不定，需要人来决定”。一个敢说“这题我不会”的 Agent，比一个硬着头皮编下去的 Agent 可靠得多。</p>
+  <div class="callout"><strong>一个常见误解：</strong>Reflection 不是让模型“自我感觉良好”。只问一句“你觉得对吗”，模型大概率回答“我觉得对”——真正的反思必须有外部标准，这正是下一节的主题。</div>
+</section>
+
+<section id="s3">
+  <div class="eyebrow">03 / WHAT TO CHECK AGAINST</div>
+  <h2>拿什么标准反思？</h2>
+  <p>没有标准就没有反思。反思依据按可靠程度排序，从高到低：</p>
+  <table><thead><tr><th>依据</th><th>例子</th><th>可靠程度</th></tr></thead><tbody>
+    <tr><td><strong>可执行验证</strong></td><td>跑测试、编译、lint、对账：分摊总和 == 实付金额。</td><td>最高：结果客观，不依赖模型自评。</td></tr>
+    <tr><td><strong>明确完成标准</strong></td><td>第 04 篇里每个步骤写好的 SuccessRule：拿到近 1 小时日志且非空。</td><td>高：标准是人定的，判断是机械的。</td></tr>
+    <tr><td><strong>原始资料核对</strong></td><td>让模型引用的每个结论，都能在工具结果里找到出处。</td><td>中：需要模型诚实比对，但可抽查。</td></tr>
+    <tr><td><strong>模型自评</strong></td><td>“请检查你的答案有没有问题。”</td><td>最低：只能兜底，不能当主要手段。</td></tr>
+  </tbody></table>
+  <p>用 Go 写代码时你会写测试给函数兜底；Agent 也一样——<strong>能跑测试的，绝不要只靠问</strong>。</p>
+  <div class="callout"><strong>工程直觉：</strong>把“验收动作”设计成工具（测试、对账、格式校验），让反思变成“调用工具 + 比对结果”，而不是“让模型再想一遍”。前者稳定，后者随缘。</div>
+</section>
+
+<section id="s4">
+  <div class="eyebrow">04 / WHEN TO REFLECT</div>
+  <h2>两种反思时机：步骤内与任务级</h2>
+  <p>反思不是只在最后做一次。结合前几篇，通常有两个挂接点：</p>
+  <div class="steps">
+    <div class="step"><div class="stepno">A</div><div><strong>步骤内反思（每步之后）</strong><p>执行完每个步骤就按完成标准验收：通过则置 done，不通过进入修正或触发重规划。发现得越早，返工范围越小。</p></div></div>
+    <div class="step"><div class="stepno">B</div><div><strong>任务级反思（收尾之前）</strong><p>所有步骤完成后、把结果交给用户之前，整体检查一遍：结论都有证据吗？有没有把推测写成事实？格式符合要求吗？</p></div></div>
+  </div>
+  <p>这个思路有个经典的名字叫 <strong>Reflexion</strong>：把每次反思得到的文字反馈（哪里错了、为什么、下次怎么改）存进记忆，在下一轮尝试时作为上下文喂给模型。相当于给 Agent 发了一个“错题本”。</p>
+<pre><code>// Reflexion 的直觉：反思产出文字，文字影响下一轮
+attempt 1 -&gt; 执行 -&gt; 反思：发现漏了空列表边界 -&gt; 记入反馈
+attempt 2 -&gt; 执行（带着上次反馈） -&gt; 反思：边界已处理，全部通过 -&gt; 交卷</code></pre>
+  <div class="callout"><strong>和 Planning 的关系：</strong>步骤内反思失败，是第 04 篇里“重规划”的最常见触发条件。Planning 管方向，Reflection 管质量，二者通过“失败”这个信号连接起来。</div>
+</section>
+
+<section id="s5">
+  <div class="eyebrow">05 / A REALISTIC EXAMPLE</div>
+  <h2>完整案例：一个金额分摊函数的三轮往返</h2>
+  <p>任务：“订单实付 100 元、三件商品，写一个 Go 函数把金额按比例分摊到每件商品，保证分摊后总和等于实付。”Agent 产出第一版：</p>
+<pre><code>// AllocateV1 按比例分摊：每件商品分到 amount * ratio，四舍五入到分
+func AllocateV1(amount int64, ratios []float64) []int64 {
+    out := make([]int64, len(ratios))
+    for i, r := range ratios {
+        out[i] = int64(math.Round(float64(amount) * r))
+    }
+    return out
+}</code></pre>
+  <p>写完就交，结果会是：<code class="inline-code">33 + 33 + 34 = 100</code> 看起来对，但换一组比例：<code class="inline-code">10 + 10 + 80</code> 分摊 <code class="inline-code">100</code> 变成 <code class="inline-code">10 + 10 + 80</code> 没问题；再换一组：<code class="inline-code">1/6, 1/6, 2/3</code> 分摊 100 元，四舍五入后得 <code class="inline-code">17 + 17 + 67 = 101</code>。<strong>总和比实付多了一分钱。</strong></p>
+  <table><thead><tr><th>轮次</th><th>动作</th><th>结果</th></tr></thead><tbody>
+    <tr><td>1 · REVIEW</td><td>跑测试：断言 <code>sum(Allocate(amount, ratios)) == amount</code>，覆盖随机比例。</td><td>测试失败：存在比例使总和多 1 分。</td></tr>
+    <tr><td>2 · DIAGNOSE</td><td>逐项四舍五入，各自都可能“多进一位”，误差会累计。</td><td>根因：舍入策略，不是计算逻辑。</td></tr>
+    <tr><td>3 · REVISE</td><td>改成：前 n-1 项照常四舍五入，最后一项 = 总额 − 前面各项之和。</td><td>重跑测试，全部通过，交卷。</td></tr>
+  </tbody></table>
+  <pre><code>// AllocateV2 修正版：最后一项用“总额减去前面各项”兜底
+func AllocateV2(amount int64, ratios []float64) []int64 {
+    out := make([]int64, len(ratios))
+    var used int64
+    for i := 0; i &lt; len(ratios)-1; i++ {
+        out[i] = int64(math.Round(float64(amount) * ratios[i]))
+        used += out[i]
+    }
+    out[len(ratios)-1] = amount - used // 尾差全部落在最后一项
+    return out
+}</code></pre>
+  <div class="callout"><strong>这个案例的关键：</strong>错误不是模型“想”出来的，是测试跑出来的。如果没有那组随机比例的断言，第一版看起来完全正常——这正是“可执行验证”排在反思依据第一位的原因。</div>
+</section>
+
+<section id="s6">
+  <div class="eyebrow">06 / STOP REVISING</div>
+  <h2>修正不能无限循环</h2>
+  <p>反思最怕两种极端：完全不反思（把问题甩给用户），和无限反思（越改越糟、费用烧完）。后者更隐蔽，需要硬性约束：</p>
+  <table><thead><tr><th>约束</th><th>解释</th></tr></thead><tbody>
+    <tr><td>最大修正轮数</td><td>同一问题最多修正 2–3 次；修了还错，说明不是笔误是能力或前提问题。</td></tr>
+    <tr><td>不许倒退</td><td>新一轮结果至少不比上一轮差（测试通过数不减少），否则回滚上一版。</td></tr>
+    <tr><td>反思也要预算</td><td>反思本身消耗轮次和 token，计入总预算，防止“反思比干活还贵”。</td></tr>
+    <tr><td>升级出口</td><td>连续失败后明确转人工，附上“已尝试什么、为什么失败”，而不是静默放弃。</td></tr>
+  </tbody></table>
+  <p>“不许倒退”这条特别值得展开：让模型连续改三轮，完全可能把一个 90 分的答案改成 70 分。判断标准用客观指标（通过的测试数、对账差异），不要用“模型觉得改好了没”。</p>
+  <div class="callout"><strong>记日志：</strong>每次反思都应记录“检查了什么、发现了什么、改了什么、为什么改”。跑完复盘时，这比结果本身更能说明 Agent 可不可靠。</div>
+</section>
+
+<section id="s7">
+  <div class="eyebrow">07 / EXTERNAL SIGNALS</div>
+  <h2>让反思真正有用的五个做法</h2>
+  <div class="steps">
+    <div class="step"><div class="stepno">1</div><div><strong>验证工具化</strong><p>把“跑测试、编译、对账、格式校验”做成工具，反思就是调用工具 + 比对结果。</p></div></div>
+    <div class="step"><div class="stepno">2</div><div><strong>标准前置</strong><p>在第 04 篇写计划时就把每步 SuccessRule 写清楚，反思才有机械可判的依据。</p></div></div>
+    <div class="step"><div class="stepno">3</div><div><strong>结论带出处</strong><p>要求每个结论都能指回某次工具结果的原文，防止“推测当事实”。</p></div></div>
+    <div class="step"><div class="stepno">4</div><div><strong>区分事实与推测</strong><p>输出里显式分栏：已验证的事实 / 合理推测 / 待确认事项。用户按需采信。</p></div></div>
+    <div class="step"><div class="stepno">5</div><div><strong>失败即上报</strong><p>拿不准就说拿不准。宁可多问一次人，不要编一个看起来完整的答案。</p></div></div>
+  </div>
+  <p class="note">这五条不需要任何新框架，只是把工程里已有的东西（测试、断言、日志、code review）搬到 Agent 的执行循环里。</p>
+</section>
+
+<section id="s8">
+  <div class="eyebrow">08 / BUILD WITH GO</div>
+  <h2>用 Go 实现时，应该怎样拆分？</h2>
+  <p>在 Loop 和 Planning 的骨架上，Reflection 主要增加一个 Reflector 模块。先看它产出的数据结构：</p>
+<pre><code>type Verdict string
+
+const (
+    Pass    Verdict = "pass"    // 通过，可置 done
+    Revise  Verdict = "revise"  // 可自行修正，进入修正轮
+    Escalate Verdict = "escalate" // 修不动或越权，转人工
+)
+
+type Finding struct {
+    Kind     string // 问题类别：断言失败 / 约束违反 / 缺证据
+    Evidence string // 证据：测试输出、对账差异、日志片段
+    Fix      string // 建议的修正方向
+}
+
+type ReflectionResult struct {
+    Verdict  Verdict
+    Findings []Finding
+}
+
+type Reflector interface {
+    // Check 接收步骤与执行产物，返回反思结论
+    Check(ctx context.Context, step Step, result *StepResult) (*ReflectionResult, error)
+}</code></pre>
+  <p>把 Reflector 挂进第 04 篇的执行循环，主干只多一步分支：</p>
+<pre><code>for {
+    ready := ReadySteps(plan)
+    if len(ready) == 0 {
+        break
+    }
+    for _, s := range ready {
+        res := runner.RunStep(ctx, s)
+
+        // 新增：每步执行后立刻反思
+        rr, err := reflector.Check(ctx, *s, res)
+        if err != nil {
+            return err // 反思自身失败，视为系统错误
+        }
+        switch rr.Verdict {
+        case Pass:
+            s.Status = Done
+        case Revise:
+            s.Revisions++ // 超过上限则转 Escalate
+            if s.Revisions &gt; maxRevisions {
+                s.Status = Failed // 触发重规划或上报
+            }
+        case Escalate:
+            s.Status = Failed
+            // 带上 Findings 通知人工或 Replanner
+        }
+    }
+}</code></pre>
+  <p class="note">省略了并发调度与回滚：并发场景下“不许倒退”需要保存每轮测试通过数，回滚到最优版本而不是最新版本。</p>
+  <div class="callout"><strong>模块边界回顾：</strong><code>Reflector</code> 只负责“判断”，不负责“修改”——修改仍走 <code>StepRunner</code> / <code>Replanner</code>。判断和执行分开，日志才说得清“是判断错了，还是改错了”。</div>
+</section>
+
+<section id="s9">
+  <div class="eyebrow">09 / LEARNING PATH</div>
+  <h2>学完 Reflection，下一步学什么？</h2>
+  <p>五块基石凑齐了，单 Agent 的闭环就完整了。按这个顺序继续推进：</p>
+  <div class="steps">
+    <div class="step"><div class="stepno">01</div><div><strong><a href="agent-loop-learning-guide.html">Agent Loop</a></strong><p>理解思考、行动、观察和停止机制。</p></div></div>
+    <div class="step"><div class="stepno">02</div><div><strong><a href="tool-calling-learning-guide.html">Tool Calling</a></strong><p>让模型真正调用 Go 函数、文件系统和数据库。</p></div></div>
+    <div class="step"><div class="stepno">03</div><div><strong><a href="context-management-learning-guide.html">Context Management</a></strong><p>管理消息历史、工具结果、上下文长度与压缩。</p></div></div>
+    <div class="step"><div class="stepno">04</div><div><strong><a href="planning-learning-guide.html">Planning</a></strong><p>把复杂目标拆解为步骤，处理依赖与重规划。</p></div></div>
+    <div class="step"><div class="stepno">05</div><div><strong>Reflection</strong><p>检查结果、识别错误、决定重试、修正或上报。<span class="tag">本节</span></p></div></div>
+    <div class="step"><div class="stepno">06</div><div><strong><a href="multi-agent-learning-guide.html">Multi-Agent</a></strong><p>理解多个 Agent 的分工、协作与结果汇总。</p></div></div>
+    <div class="step"><div class="stepno">07</div><div><strong><a href="agent-runtime-learning-guide.html">Agent Runtime</a></strong><p>把以上能力组合成可运行、可观测、可控的 Go Agent。</p></div></div>
+  </div>
+</section>
+
+<section id="sim">
+  <div class="eyebrow">INTERACTIVE WALKTHROUGH</div>
+  <h2>动手模拟：一次发现并修正 1 分钱误差</h2>
+  <p>点击“下一轮”，看金额分摊函数如何经历“产出 → 检查失败 → 定位根因 → 修正 → 复验通过”。重点留意：问题是被测试跑出来的，不是模型自己“想”出来的。</p>
+  <div class="simulator" id="simBox">
+    <div class="sim-head"><span class="sim-label" id="simLabel">ROUND 01 / 05</span><span class="tag" id="simCount">第 1 / 5 轮</span></div>
+    <div class="progress" id="simProgress"><span class="active"></span><span></span><span></span><span></span><span></span></div>
+    <div class="sim-title" id="simTitle">产出第一版代码</div>
+    <div class="plan-board" id="planBoard"></div>
+    <div class="sim-block action"><small>本轮做了什么</small><div id="simAction"></div></div>
+    <div class="sim-block result"><small>观察到什么</small><div id="simResult"></div></div>
+    <div class="sim-controls"><button class="secondary" id="prevBtn" type="button" disabled>上一轮</button><button id="nextBtn" type="button">下一轮</button><button class="secondary" id="resetBtn" type="button">重新开始</button></div>
+  </div>
+</section>
+
+<section id="quiz">
+  <div class="eyebrow">CHECK YOUR UNDERSTANDING</div>
+  <h2>自测一下：你真的理解了吗？</h2>
+  <p>选择答案后点击“检查答案”，看看是否掌握了本节的关键概念。</p>
+  <div class="simulator" id="quizBox">
+    <div class="sim-label">QUESTION 01 / 03</div>
+    <div class="sim-title" id="qTitle">Reflection 最核心的价值是什么？</div>
+    <div id="options"></div>
+    <div class="sim-controls"><button id="checkBtn" type="button">检查答案</button><button class="secondary" id="nextBtn2" type="button" disabled>下一题</button></div>
+    <p id="feedback" class="note" aria-live="polite"></p>
+  </div>
+</section>
+
+<section>
+  <div class="callout">
+    <strong>本节最后记住这句话：</strong><br>
+    Reflection 让 Agent 在交差之前先当一遍验收员：用可执行的标准检查产出，带着根因去修正，改完再验，多轮不过就如实上报。判断和执行分开，问题才会越改越少，而不是越改越多。
+  </div>
+</section>
+</main>
+</div>
+<footer class="footer"><div class="shell">AI Agent 学习知识库 · Fundamental Concepts 05<br>本资料为入门教学内容，代码片段用于解释架构思想，落地时请结合所使用模型的 API 协议实现。</div></footer>
+<script>
+const rounds=[
+ {label:"ROUND 01 · PRODUCE",title:"产出第一版代码",
+  board:[
+   {t:"函数按比例分摊，逐项四舍五入到分",st:"done"},
+   {t:"测试：分摊总和必须等于实付金额",st:"todo"},
+   {t:"边界：随机比例 × 随机金额，断言一致",st:"todo"}],
+  action:"模型按任务要求写出 AllocateV1：每件商品分到 amount × ratio，四舍五入到分。看起来逻辑正确，直接交卷。",
+  result:"产出已完成，但还没有验证。注意：此时没人知道它对不对——包括模型自己。"},
+ {label:"ROUND 02 · REVIEW",title:"跑测试，发现问题",
+  board:[
+   {t:"函数按比例分摊，逐项四舍五入到分",st:"done"},
+   {t:"测试：分摊总和必须等于实付金额",st:"failed"},
+   {t:"边界：随机比例 × 随机金额，断言一致",st:"todo"}],
+  action:"Reflector 调用测试工具：随机生成 1000 组比例，断言 sum(分摊结果) == 实付金额。",
+  result:"有若干组失败。例：实付 100 元、比例 1/6:1/6:2/3，分摊得 17+17+67=101，总和多了 1 分。"},
+ {label:"ROUND 03 · DIAGNOSE",title:"定位根因",
+  board:[
+   {t:"根因：逐项四舍五入，误差累计",st:"done"},
+   {t:"方向：尾差不能随机进位，要显式兜底",st:"done"},
+   {t:"修正：最后一项 = 总额 − 前面各项之和",st:"todo"}],
+  action:"模型不急着改代码，先解释失败原因：每个比例四舍五入都可能各自多进 1 分，三项累计就可能多出 1 分。这是舍入策略问题，不是计算逻辑问题。",
+  result:"结论：把尾差显式分配，而不是让它随舍入漂移。修正方向明确：前 n-1 项照常舍入，最后一项兜底。"},
+ {label:"ROUND 04 · REVISE",title:"按根因修正代码",
+  board:[
+   {t:"AllocateV2：前 n-1 项四舍五入",st:"done"},
+   {t:"最后一项 = 总额 − 前面各项之和",st:"done"},
+   {t:"测试：分摊总和必须等于实付金额",st:"doing"}],
+  action:"模型改出 AllocateV2：循环只处理前 n-1 项并累计 used，最后一项直接取 amount - used。修订计数 +1，尚未达到上限。",
+  result:"代码改完，但这不算完成——必须回到第 2 轮的测试，重新验证。"},
+ {label:"ROUND 05 · VERIFY",title:"复验通过，任务完成",
+  board:[
+   {t:"AllocateV2：前 n-1 项四舍五入",st:"done"},
+   {t:"最后一项 = 总额 − 前面各项之和",st:"done"},
+   {t:"测试：1000 组随机用例全部通过",st:"done"}],
+  action:"重跑同一组 1000 个随机断言，全部通过：任何比例下分摊总和都严格等于实付金额。Verdict = Pass，步骤置为 done。",
+  result:"代码交付，日志里留下完整轨迹：一次 failed、一次根因分析、一次修正、一次复验通过。这份轨迹就是 Reflection 的价值。"}
+];
+let ri=0;
+const $=id=>document.getElementById(id);
+const marks={done:["✓","#315f4b"],doing:["▶","#a96d28"],todo:["○","#697268"],failed:["✗","#b77b53"]};
+function renderRound(){
+ const r=rounds[ri];
+ $("simLabel").textContent=r.label;
+ $("simCount").textContent=`第 ${ri+1} / ${rounds.length} 轮`;
+ $("simTitle").textContent=r.title;
+ $("planBoard").innerHTML=r.board.map(s=>{const m=marks[s.st];return `<div><span class="st" style="color:${m[1]}">${m[0]}</span> ${s.t}</div>`}).join("");
+ $("simAction").textContent=r.action;
+ $("simResult").textContent=r.result;
+ document.querySelectorAll("#simProgress span").forEach((el,i)=>el.classList.toggle("active",i<=ri));
+ $("prevBtn").disabled=ri===0;$("nextBtn").disabled=ri===rounds.length-1;
+}
+$("prevBtn").addEventListener("click",()=>{ri--;renderRound()});
+$("nextBtn").addEventListener("click",()=>{ri++;renderRound()});
+$("resetBtn").addEventListener("click",()=>{ri=0;renderRound()});
+renderRound();
+const quiz=[
+ {q:"Reflection 最核心的价值是什么？",opts:["让模型回答得更快","在交给用户之前发现“做完了但没做对”的问题","让 Agent 不再需要工具"],a:1,why:"正确。第一版产出几乎总有隐藏问题，反思把这些问题的暴露时机从“用户手里”提前到“交付之前”。"},
+ {q:"最可靠的反思依据是什么？",opts:["可执行的外部验证：测试、编译、对账、格式校验","问模型“你觉得刚才对吗”","看模型回答的语气是否自信"],a:0,why:"正确。只问“你觉得对吗”大概率得到“我觉得对”；能跑测试的，绝不要只靠问。"},
+ {q:"反思修正为什么必须设次数上限和“不许倒退”？",opts:["加快执行速度","防止越改越糟、费用失控，多轮仍失败应转人工","因为模型只能修改一次"],a:1,why:"正确。连续修正可能把 90 分改成 70 分；用客观指标判断是否倒退，超上限就升级处理。"}
+];
+let qi=0,selected=-1;
+function renderQuiz(){
+ const q=quiz[qi];$("qTitle").textContent=q.q;$("options").innerHTML="";
+ $("feedback").textContent="";$("checkBtn").disabled=false;$("nextBtn2").disabled=true;selected=-1;
+ document.querySelector("#quizBox .sim-label").textContent=`QUESTION ${String(qi+1).padStart(2,"0")} / 03`;
+ q.opts.forEach((o,i)=>{const label=document.createElement("label");label.style.cssText="display:flex;gap:10px;align-items:center;padding:10px 12px;margin:8px 0;border:1px solid var(--line);border-radius:9px;cursor:pointer;background:#fffefa;font-size:14px";
+ const radio=document.createElement("input");radio.type="radio";radio.name="answer";radio.value=i;radio.addEventListener("change",()=>selected=i);label.append(radio,document.createTextNode(o));$("options").append(label)});
+}
+$("checkBtn").addEventListener("click",()=>{if(selected<0){$("feedback").textContent="请先选择一个答案。";return}const q=quiz[qi];$("feedback").textContent=(selected===q.a?"回答正确。":"这题还需要再想一想。")+q.why;$("checkBtn").disabled=true;$("nextBtn2").disabled=false});
+$("nextBtn2").addEventListener("click",()=>{qi=(qi+1)%quiz.length;renderQuiz()});
+renderQuiz();
+</script>
+</body>
+</html>
