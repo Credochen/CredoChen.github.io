@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<!--
+  童趣单页导读（kid-book-guide）·《张居正》（熊召政，四卷本）
+  主色：暗金 #B2832C（时间、告别）· 单文件、零外链
+  交叉链接：《万历十五年》导读（../万历十五年/万历十五年-小小读者导读.html）
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>张居正 · 小小读者导读</title>
+<meta name="description" content="把熊召政《张居正》拆成小朋友看得懂的故事：一个快倒闭的王朝，来了一位不肯认输的铁腕掌柜。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E%F0%9F%93%96%3C/text%3E%3C/svg%3E">
+<style>
+  /* ================================================================
+     kid-book-guide 设计系统（默认主色 = 暗金，本册沿用）。
+     原则：单文件、零外链、浅色底、圆角 26、正文 16.5/1.9。
+     ================================================================ */
+
+  :root{
+    --cream:#FFFBF3;
+    --paper:#FFFFFF;
+    --ink:#33305A;
+    --ink-soft:#6C688E;
+    --ink-faint:#9A96B4;
+    --purple:#7C6BFF;
+    --purple-soft:#EFEBFF;
+    --orange:#FF9E3D;
+    --orange-soft:#FFF0DE;
+    --pink:#FF7EA8;
+    --pink-soft:#FFE9F0;
+    --teal:#2FC5AB;
+    --teal-soft:#E2FAF5;
+    --yellow:#FFC93C;
+    --yellow-soft:#FFF6DA;
+    --line:#EDE4D5;
+    --dark:#3B3563;
+    --gold:#B2832C;
+    --gold-deep:#8A621A;
+    --gold-soft:#FBF0D4;
+    --gold-line:#EBD6A5;
+    --radius:26px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    font-family:"PingFang SC","Hiragino Sans GB","Source Han Sans SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+    background-color:var(--cream);
+    background-image:
+      radial-gradient(circle at 12% 8%, rgba(255,201,60,.16), transparent 22%),
+      radial-gradient(circle at 88% 12%, rgba(124,107,255,.12), transparent 24%),
+      radial-gradient(circle at 50% 92%, rgba(47,197,171,.09), transparent 26%),
+      radial-gradient(#EFE6D6 1.2px, transparent 1.2px);
+    background-size:auto,auto,auto,26px 26px;
+    color:var(--ink);
+    font-size:16.5px;
+    line-height:1.9;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1060px;margin:0 auto;padding:0 22px;}
+
+  /* ---------- 顶部导航 ---------- */
+  .nav{
+    position:sticky;top:0;z-index:50;
+    backdrop-filter:blur(10px);
+    background:rgba(255,251,243,.92);
+    border-bottom:2px dashed var(--line);
+  }
+  .nav .wrap{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-top:10px;padding-bottom:10px;}
+  .nav .brand{font-weight:800;font-size:15px;margin-right:6px;letter-spacing:.5px;}
+  .nav a{
+    font-size:13.5px;color:var(--ink-soft);text-decoration:none;
+    padding:5px 12px;border-radius:999px;border:1.5px solid transparent;white-space:nowrap;
+    transition:.2s;
+  }
+  .nav a:hover{background:var(--purple-soft);border-color:#DCD3FF;color:var(--purple);}
+  .nav a.prev{background:var(--purple-soft);color:#5B4BE0;border-color:#DCD3FF;font-weight:700;}
+  .nav a.prev:hover{background:#E5DEFF;border-color:#CFC3FF;color:#4A3E96;}
+
+  /* ---------- 封面 ---------- */
+  .hero{padding:54px 0 10px;text-align:center;position:relative;}
+  .kicker{
+    display:inline-block;font-size:13px;letter-spacing:3px;color:#fff;
+    background:linear-gradient(120deg,#8A621A,#D3A94F);
+    padding:6px 18px;border-radius:999px;font-weight:700;
+    box-shadow:0 8px 18px rgba(138,98,26,.26);
+    transform:rotate(-2deg);
+  }
+  h1{font-size:clamp(28px,5vw,48px);line-height:1.32;margin:20px 0 6px;letter-spacing:2px;font-weight:900;}
+  h1 .hl{
+    background:linear-gradient(transparent 58%, #FFE28A 58%, #FFE28A 92%, transparent 92%);
+    padding:0 4px;
+  }
+  .sub{color:var(--ink-soft);font-size:16px;margin:0 auto;max-width:670px;}
+  .cover{margin:26px 0 6px;}
+  .cover svg{width:100%;height:auto;display:block;border-radius:30px;box-shadow:0 18px 42px rgba(178,131,44,.16);}
+  .badges{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:18px;}
+  .badge{
+    background:#fff;border:2px solid var(--line);border-radius:999px;
+    padding:6px 14px;font-size:13px;color:var(--ink-soft);
+    box-shadow:0 4px 0 #F2EADA;
+  }
+  .badge b{color:var(--ink);}
+
+  /* ---------- 通用板块 ---------- */
+  section{padding:46px 0 6px;}
+  .title{display:flex;align-items:center;gap:12px;margin:0 0 8px;}
+  .title .ico{font-size:28px;line-height:1;}
+  .title h2{
+    font-size:clamp(21px,3vw,28px);margin:0;font-weight:900;letter-spacing:1px;
+    display:inline-block;padding:0 6px 3px;
+    background-image:linear-gradient(90deg,#FFE9A8,#FFD0DF);
+    background-repeat:no-repeat;background-size:100% 12px;background-position:0 88%;
+    border-radius:4px;
+  }
+  .lead{color:var(--ink-soft);margin:6px 0 22px;font-size:15.5px;}
+
+  .card{background:var(--paper);border:2px solid var(--line);border-radius:var(--radius);padding:24px 26px;box-shadow:0 10px 26px rgba(107,95,160,.07);}
+
+  /* ---------- 一句话 ---------- */
+  .oneline{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;}
+  .oneline .card{border-radius:22px;padding:20px 22px;}
+  .oneline h3{margin:0 0 6px;font-size:17px;display:flex;align-items:center;gap:8px;}
+  .oneline p{margin:0;font-size:15px;color:var(--ink-soft);}
+  .c1{background:var(--purple-soft);border-color:#DED5FF;}
+  .c2{background:var(--orange-soft);border-color:#FFE0BE;}
+  .c3{background:var(--gold-soft);border-color:var(--gold-line);}
+
+  /* ---------- 人物 ---------- */
+  .people{display:grid;grid-template-columns:repeat(auto-fit,minmax(275px,1fr));gap:18px;}
+  .person{
+    background:var(--paper);border:2px solid var(--line);border-radius:24px;
+    padding:20px 20px 18px;position:relative;overflow:hidden;
+    box-shadow:0 8px 20px rgba(107,95,160,.06);
+    transition:transform .18s ease, box-shadow .18s ease;
+  }
+  .person:hover{transform:translateY(-4px);box-shadow:0 16px 30px rgba(107,95,160,.13);}
+  .person::before{
+    content:"";position:absolute;right:-30px;top:-30px;width:88px;height:88px;border-radius:50%;
+    background:var(--accent,var(--purple-soft));opacity:.55;
+  }
+  .phead{display:flex;align-items:center;gap:12px;margin-bottom:10px;position:relative;}
+  .avatar{
+    width:52px;height:52px;flex:0 0 52px;border-radius:18px;
+    display:flex;align-items:center;justify-content:center;font-size:26px;
+    background:var(--accent,var(--purple-soft));border:2px solid rgba(255,255,255,.9);
+    box-shadow:0 4px 10px rgba(107,95,160,.12);
+  }
+  .pname{font-weight:900;font-size:18px;line-height:1.3;}
+  .prole{font-size:12.5px;color:var(--ink-faint);letter-spacing:.5px;}
+  .person p{margin:0;font-size:14.6px;color:var(--ink-soft);}
+  .say{margin-top:12px;font-size:13.5px;color:var(--ink);background:#FCF7EC;border:1.5px dashed #E9DCC4;border-radius:14px 14px 14px 4px;padding:9px 12px;}
+  .say::before{content:"“";font-weight:900;color:var(--purple);}
+  .say::after{content:"”";font-weight:900;color:var(--purple);}
+
+  /* ---------- SVG 图容器 ---------- */
+  .graph{background:var(--paper);border:2px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:0 10px 26px rgba(107,95,160,.07);}
+  .graph svg{width:100%;height:auto;display:block;}
+  .graph .cap{text-align:center;font-size:13.5px;color:var(--ink-faint);padding:8px 0 4px;}
+  .subhead{display:flex;align-items:center;gap:9px;font-weight:800;font-size:17px;margin:26px 0 12px;}
+  .subhead .dot{width:10px;height:10px;border-radius:50%;background:var(--gold);}
+
+  /* ---------- 三个比喻 ---------- */
+  .tales{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;}
+  .tale{
+    background:#fff;border:2px solid var(--gold-line);border-radius:24px;
+    padding:22px 22px 20px;position:relative;box-shadow:0 10px 24px rgba(178,131,44,.09);
+  }
+  .tale .num{
+    position:absolute;right:16px;top:14px;width:34px;height:34px;border-radius:50%;
+    background:var(--gold-soft);color:var(--gold);border:1.5px solid var(--gold-line);
+    display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px;
+  }
+  .tale h3{margin:0 0 8px;font-size:17px;font-weight:900;padding-right:40px;}
+  .tale .story{font-size:14.2px;color:var(--ink-soft);margin:0 0 12px;}
+  .tale .ans{
+    font-size:13.6px;background:var(--purple-soft);border-radius:14px;padding:10px 13px;
+    color:#4A3E96;line-height:1.8;
+  }
+  .tale .ans b{color:#3A2E86;}
+  .tale .ans .lb{display:block;font-size:11.5px;letter-spacing:1.5px;color:#8A80C4;font-weight:800;margin-bottom:3px;}
+
+  /* ---------- 六幕 ---------- */
+  .acts{position:relative;padding-left:34px;}
+  .acts::before{content:"";position:absolute;left:11px;top:8px;bottom:12px;border-left:3px dotted #E7D8BB;}
+  .act{position:relative;margin-bottom:20px;}
+  .act::before{
+    content:"";position:absolute;left:-34px;top:26px;width:20px;height:20px;border-radius:50%;
+    background:#fff;border:4px solid var(--purple);box-shadow:0 0 0 4px #F3EEFF;
+  }
+  .act:nth-child(2)::before{border-color:var(--orange);}
+  .act:nth-child(3)::before{border-color:var(--pink);}
+  .act:nth-child(4)::before{border-color:var(--teal);}
+  .act:nth-child(5)::before{border-color:var(--dark);}
+  .act:nth-child(6)::before{border-color:var(--gold);}
+  .actbody{background:var(--paper);border:2px solid var(--line);border-radius:22px;padding:18px 22px;box-shadow:0 8px 20px rgba(107,95,160,.06);}
+  .acthead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px;}
+  .actno{font-size:12px;font-weight:800;letter-spacing:1px;color:#fff;background:var(--purple);padding:3px 10px;border-radius:8px;}
+  .act:nth-child(2) .actno{background:var(--orange);}
+  .act:nth-child(3) .actno{background:var(--pink);}
+  .act:nth-child(4) .actno{background:var(--teal);}
+  .act:nth-child(5) .actno{background:var(--dark);}
+  .act:nth-child(6) .actno{background:var(--gold);}
+  .acthead h3{margin:0;font-size:18.5px;font-weight:900;}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 6px;}
+  .chip{font-size:12px;color:var(--ink-soft);background:#FBF6EA;border:1.5px solid #EFE4CE;border-radius:999px;padding:2px 10px;}
+  .actbody ul{margin:8px 0 0;padding-left:20px;}
+  .actbody li{font-size:14.8px;color:var(--ink-soft);margin-bottom:6px;}
+  .actbody li b{color:var(--ink);}
+
+  /* ---------- 折叠章节卡 ---------- */
+  .beats{display:grid;gap:10px;}
+  details.beat{background:var(--paper);border:2px solid var(--line);border-radius:18px;padding:4px 18px;box-shadow:0 6px 16px rgba(107,95,160,.05);transition:.2s;}
+  details.beat[open]{border-color:#E7D3A8;box-shadow:0 12px 26px rgba(178,131,44,.14);}
+  details.beat summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:12px 0;font-weight:800;font-size:15.8px;outline:none;}
+  details.beat summary::-webkit-details-marker{display:none;}
+  .bno{flex:0 0 34px;height:34px;border-radius:12px;background:var(--gold-soft);color:var(--gold);display:flex;align-items:center;justify-content:center;font-size:13.5px;font-weight:900;}
+  details.beat .arw{margin-left:auto;color:var(--ink-faint);font-size:13px;transition:.2s;}
+  details.beat[open] .arw{transform:rotate(180deg);}
+  .binner{padding:2px 0 16px 46px;font-size:14.8px;color:var(--ink-soft);}
+  .binner p{margin:0 0 8px;display:flex;gap:9px;align-items:flex-start;}
+  .binner .key{flex:0 0 auto;font-size:12px;font-weight:800;color:#fff;background:var(--teal);padding:1px 8px;border-radius:6px;margin-top:4px;}
+  .binner .key.q{background:var(--orange);}
+
+  /* ---------- 小百科 ---------- */
+  .wiki{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;}
+  .wiki .card{padding:20px;border-radius:22px;}
+  .wiki h3{margin:0 0 8px;font-size:16.5px;display:flex;align-items:center;gap:8px;}
+  .wiki p{margin:0;font-size:14.4px;color:var(--ink-soft);}
+  .wiki .tip{margin-top:10px;font-size:13px;color:var(--purple);background:var(--purple-soft);border-radius:12px;padding:7px 11px;}
+
+  /* ---------- 表格 ---------- */
+  .tablewrap{overflow-x:auto;border-radius:22px;border:2px solid var(--line);background:#fff;box-shadow:0 10px 24px rgba(107,95,160,.07);}
+  table{border-collapse:collapse;width:100%;min-width:680px;font-size:14.5px;}
+  th,td{padding:13px 16px;text-align:left;border-bottom:1.5px solid #F4EDE0;vertical-align:top;}
+  thead th{background:#FCF6E9;font-weight:900;font-size:14px;letter-spacing:.5px;color:var(--ink);}
+  tbody tr:last-child td{border-bottom:none;}
+  td:first-child{font-weight:800;color:var(--ink);background:#FFFDF8;white-space:nowrap;}
+  tbody tr:hover td{background:#FFF9EC;}
+
+  /* ---------- 终章卡 ---------- */
+  .finale{
+    background:linear-gradient(150deg,#FFF8E4,#F7EEFF 60%,#FFF0F5);
+    border:3px solid var(--gold-line);border-radius:var(--radius);
+    padding:32px 30px;text-align:center;box-shadow:0 18px 36px rgba(178,131,44,.14);
+  }
+  .finale .ball{
+    width:74px;height:74px;margin:0 auto 14px;border-radius:50%;
+    background:radial-gradient(circle at 32% 28%, #EAFFF6, #B9F0DC 55%, #8FD9C0);
+    border:3px solid #fff;box-shadow:0 10px 22px rgba(47,197,171,.24), inset 0 0 0 2px #D8F5EA;
+    display:flex;align-items:center;justify-content:center;font-size:28px;
+  }
+  .finale h3{margin:0 0 8px;font-size:21px;font-weight:900;color:#5C4A12;}
+  .finale p{margin:0 auto;max-width:640px;font-size:15px;color:#7A6A46;line-height:1.95;}
+  .finale .q{margin-top:14px;font-size:14px;color:#8A621A;font-weight:800;}
+
+  /* ---------- 金句 ---------- */
+  .quotes{
+    background:radial-gradient(circle at 20% 20%, #4A4374, #2C2A4A 60%, #23213E);
+    border-radius:var(--radius);padding:34px 30px;color:#F4F1FF;
+    position:relative;overflow:hidden;box-shadow:0 20px 40px rgba(44,42,74,.25);
+  }
+  .quotes::after{
+    content:"";position:absolute;inset:0;
+    background-image:radial-gradient(#ffffff 1px, transparent 1px);
+    background-size:44px 44px;opacity:.10;pointer-events:none;
+  }
+  .quotes h2{color:#fff;}
+  .quotes .title h2{background-image:none;padding-left:6px;}
+  .qitem{position:relative;padding:14px 0 14px 22px;border-left:3px solid rgba(255,226,138,.55);margin-bottom:6px;}
+  .qitem p{margin:0 0 4px;font-size:17px;font-weight:700;line-height:1.75;color:#FFF8E6;}
+  .qitem span{font-size:12.5px;color:#B9B3D8;letter-spacing:.5px;}
+
+  /* ---------- 想一想 ---------- */
+  .think{display:grid;gap:12px;}
+  .qitem2{display:flex;gap:14px;align-items:flex-start;background:#fff;border:2px dashed #E4D9C4;border-radius:18px;padding:16px 18px;}
+  .qnum{flex:0 0 30px;height:30px;border-radius:50%;background:var(--yellow-soft);color:#B98A00;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px;border:1.5px solid #F3DFA4;}
+  .qitem2 p{margin:0;font-size:15px;color:var(--ink-soft);}
+  .qitem2 p b{color:var(--ink);}
+
+  /* ---------- 小词典 ---------- */
+  .words{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;}
+  .word{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:13px 16px;}
+  .word dt{font-weight:900;font-size:14.8px;margin-bottom:3px;}
+  .word dt em{font-style:normal;color:var(--purple);font-size:12px;margin-left:6px;font-weight:700;}
+  .word dd{margin:0;font-size:13.6px;color:var(--ink-soft);line-height:1.75;}
+
+  /* ---------- 家长提示 ---------- */
+  .parent{background:linear-gradient(140deg,#FFF6E4,#FFEFF4);border:2px solid #F6E3C6;border-radius:var(--radius);padding:26px 28px;}
+  .parent h3{margin:0 0 10px;font-size:18px;}
+  .parent p{margin:0 0 8px;font-size:14.8px;color:#6A5F52;}
+  .parent ul{margin:0 0 10px;padding-left:20px;font-size:14.6px;color:#6A5F52;}
+  .parent li{margin-bottom:7px;}
+  .parent .route{display:grid;gap:8px;margin-top:12px;}
+  .parent .route div{font-size:14.4px;color:#6A5F52;background:rgba(255,255,255,.7);border-radius:12px;padding:9px 13px;}
+  .parent a{color:var(--gold-deep);font-weight:800;text-decoration:none;border-bottom:2px solid var(--gold-line);}
+
+  footer{text-align:center;color:var(--ink-faint);font-size:13px;padding:44px 0 56px;line-height:2;}
+  footer .stars{font-size:18px;letter-spacing:6px;color:var(--yellow);}
+  .top{
+    position:fixed;right:20px;bottom:22px;z-index:60;width:46px;height:46px;border-radius:50%;
+    border:2px solid #E7DCC6;background:#fff;color:var(--gold);font-size:18px;cursor:pointer;
+    box-shadow:0 8px 20px rgba(107,95,160,.16);display:none;align-items:center;justify-content:center;
+  }
+  .top.on{display:flex;}
+
+  @media (max-width:720px){
+    body{font-size:16px;}
+    .card,.actbody,.tale{padding:18px;}
+    .acts{padding-left:26px;}
+    .act::before{left:-26px;width:16px;height:16px;border-width:3px;}
+    .acts::before{left:7px;}
+    .quotes{padding:24px 20px;}
+    .nav a{font-size:12.5px;padding:4px 9px;}
+    .binner{padding-left:0;}
+    .finale{padding:24px 20px;}
+    .parent{padding:20px 18px;}
+  }
+
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="wrap">
+    <span class="brand">📖 明代那些事 · 小小读者版</span>
+    <a class="prev" href="../万历十五年/万历十五年-小小读者导读.html">← 《万历十五年》导读</a>
+    <a href="#oneline">3分钟版</a>
+    <a href="#entrance">三个比喻</a>
+    <a href="#people">人物</a>
+    <a href="#map">两张图</a>
+    <a href="#acts">故事</a>
+    <a href="#chapters">章节地图</a>
+    <a href="#world">小百科</a>
+    <a href="#compare">对比表</a>
+    <a href="#words">小词典</a>
+    <a href="#parent">给家长</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="kicker">熊召政 ·《张居正》</span>
+    <h1>他给一个快倒闭的王朝<br><span class="hl">算了十年账</span></h1>
+    <p class="sub">明朝那会儿，国库空、官多、账糊涂、税收不上来。这本书讲一个叫张居正的人，怎么把这笔烂账一点点算清楚——也讲他为什么从最高的地方摔了下来。</p>
+
+    <div class="cover">
+      <svg viewBox="0 0 1000 300" role="img" aria-label="左边是明代官署，中间一个账房先生在摊开的账本上打算盘，右边一扇贴了封条的大门，门上飘起火星">
+        <defs>
+          <linearGradient id="skyT" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#FDF5E4"/>
+            <stop offset="55%" stop-color="#F3F1FF"/>
+            <stop offset="100%" stop-color="#F2FCF7"/>
+          </linearGradient>
+        </defs>
+        <rect width="1000" height="300" rx="30" fill="url(#skyT)"/>
+        <g fill="#CFC4E4">
+          <circle cx="90" cy="50" r="2.2"/><circle cx="180" cy="92" r="1.7"/>
+          <circle cx="300" cy="42" r="2"/><circle cx="420" cy="86" r="2.4"/>
+          <circle cx="560" cy="48" r="1.8"/><circle cx="700" cy="90" r="2"/>
+          <circle cx="860" cy="46" r="2.2"/><circle cx="930" cy="110" r="1.7"/>
+        </g>
+
+        <!-- 地面 -->
+        <line x1="20" y1="248" x2="980" y2="248" stroke="#E3D8C4" stroke-width="4" stroke-linecap="round"/>
+
+        <!-- 左边：明代官署 -->
+        <g>
+          <path d="M92,98 Q160,58 228,98 L228,112 L92,112 Z" fill="#F3DFA4" stroke="#D3B978" stroke-width="3"/>
+          <path d="M36,152 Q160,88 284,152 L284,168 L36,168 Z" fill="#EFD69A" stroke="#D3B978" stroke-width="3"/>
+          <rect x="62" y="168" width="196" height="80" fill="#FFFDF6" stroke="#E3C98C" stroke-width="3"/>
+          <g stroke="#E3C98C" stroke-width="4" stroke-linecap="round">
+            <line x1="86" y1="172" x2="86" y2="244"/>
+            <line x1="124" y1="172" x2="124" y2="244"/>
+            <line x1="196" y1="172" x2="196" y2="244"/>
+            <line x1="234" y1="172" x2="234" y2="244"/>
+          </g>
+          <rect x="146" y="196" width="28" height="52" rx="5" fill="#EBD6A5" stroke="#C9A961" stroke-width="2.5"/>
+        </g>
+
+        <!-- 中间：账房先生 -->
+        <g fill="#4A4470">
+          <circle cx="326" cy="175" r="16"/>
+          <path d="M312 191 q14 -9 28 0 l6 44 h-40 z"/>
+          <rect x="312" y="235" width="7" height="14" rx="3"/>
+          <rect x="333" y="235" width="7" height="14" rx="3"/>
+        </g>
+        <path d="M338 196 L392 214" stroke="#4A4470" stroke-width="6" stroke-linecap="round"/>
+        <path d="M392 214 l14 -6" stroke="#B2832C" stroke-width="4" stroke-linecap="round"/>
+
+        <!-- 摊开的账本 -->
+        <path d="M400 246 L400 172 Q480 150 566 176 L566 250 Q480 224 400 246 Z" fill="#FFF6DA" stroke="#E3C98C" stroke-width="3"/>
+        <path d="M566 176 Q652 150 722 172 L722 246 Q652 224 566 250 Z" fill="#FFFDF6" stroke="#E3C98C" stroke-width="3"/>
+        <line x1="566" y1="176" x2="566" y2="250" stroke="#E3C98C" stroke-width="3"/>
+        <g fill="none" stroke="#F0E0BE" stroke-width="3" stroke-linecap="round">
+          <line x1="426" y1="196" x2="540" y2="208"/>
+          <line x1="426" y1="214" x2="540" y2="226"/>
+          <line x1="596" y1="208" x2="700" y2="196"/>
+          <line x1="596" y1="226" x2="700" y2="214"/>
+        </g>
+        <!-- 算盘 -->
+        <g>
+          <rect x="740" y="158" width="104" height="90" rx="10" fill="#FFF6DA" stroke="#C9AE72" stroke-width="3"/>
+          <line x1="792" y1="162" x2="792" y2="244" stroke="#C9AE72" stroke-width="3"/>
+          <g fill="#B2832C">
+            <circle cx="766" cy="186" r="6"/><circle cx="766" cy="206" r="6"/><circle cx="766" cy="226" r="6"/>
+            <circle cx="818" cy="186" r="6"/><circle cx="818" cy="206" r="6"/><circle cx="818" cy="226" r="6"/>
+          </g>
+        </g>
+
+        <!-- 右边：贴了封条的大门 -->
+        <g>
+          <rect x="866" y="150" width="116" height="98" fill="#F1EBE1" stroke="#D8CFBE" stroke-width="3"/>
+          <rect x="886" y="166" width="76" height="82" fill="#9A6B4A" stroke="#7B5238" stroke-width="3"/>
+          <circle cx="938" cy="208" r="5" fill="#EBD6A5"/>
+          <g transform="rotate(-7 924 204)">
+            <rect x="910" y="176" width="28" height="56" rx="4" fill="#FFFDF6" stroke="#E3C98C" stroke-width="2"/>
+            <text x="924" y="214" text-anchor="middle" font-size="36" font-weight="800" fill="#B2832C">封</text>
+          </g>
+        </g>
+        <!-- 火星：火凤凰的余烬 -->
+        <g fill="#FF9E3D" opacity=".85">
+          <path d="M930 120 q8 12 0 22 q-8 -10 0 -22 Z"/>
+          <path d="M958 92 q6 9 0 17 q-6 -8 0 -17 Z"/>
+          <path d="M902 104 q5 8 0 14 q-5 -6 0 -14 Z"/>
+        </g>
+        <g fill="#FFC93C" opacity=".9">
+          <circle cx="946" cy="66" r="4"/><circle cx="972" cy="52" r="3"/><circle cx="918" cy="62" r="3"/>
+        </g>
+      </svg>
+    </div>
+
+    <div class="badges">
+      <span class="badge">📚 <b>4</b> 卷 · 共 <b>129</b> 回</span>
+      <span class="badge">👦 建议 <b>11 岁+</b></span>
+      <span class="badge">⏱ 读完约 <b>20</b> 分钟</span>
+      <span class="badge">🧩 核心 <b>1 个比喻</b>：快倒闭的大公司</span>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<!-- ============ 三句话 ============ -->
+<section id="oneline">
+  <div class="wrap">
+    <div class="title"><span class="ico">⚡</span><h2>先用三句话说完整本书</h2></div>
+    <p class="lead">如果同学问你讲什么，你可以这样回答。</p>
+    <div class="oneline">
+      <div class="card c1">
+        <h3>① 抢位置</h3>
+        <p>一个次辅联合太后的娘和皇帝的太监，把老首辅赶下台，自己坐上了大明首辅的位子。</p>
+      </div>
+      <div class="card c2">
+        <h3>② 算旧账</h3>
+        <p>上去以后重新量全国的土地、把十几种税并成一笔银子、裁掉上万冗官——账第一次算清楚了。</p>
+      </div>
+      <div class="card c3">
+        <h3>③ 摔下来</h3>
+        <p>小皇帝长大要自己管事，父亲去世他也不肯回家守孝，读书人反扑。他一死，新政全废，家里被抄。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 儿童入口：三个比喻 ============ -->
+<section id="entrance">
+  <div class="wrap">
+    <div class="title"><span class="ico">💡</span><h2>先记住三个比喻，剩下的就好懂了</h2></div>
+    <p class="lead">这本书里全是官名和年号，容易劝退。先用三件你生活里见过的事，把它们换掉。</p>
+    <div class="tales">
+      <div class="tale">
+        <span class="num">1</span>
+        <h3>🏚️ 这家公司快倒闭了</h3>
+        <p class="story">明朝到了万历年间：国库空了，官员多得像开会没人干活的单位，税收收不上来，大地主还把田藏起来不报。</p>
+        <div class="ans"><span class="lb">谜底</span>明朝的<b>财政危机</b>。张居正接手时，面对的正是一本糊涂账——这本账，就是全书要讲的东西。</div>
+      </div>
+      <div class="tale">
+        <span class="num">2</span>
+        <h3>🧂 工资不发钱，改发一袋胡椒</h3>
+        <p class="story">国库没钱，朝廷决定：官员这个月的工资，用仓库里堆着的胡椒和苏木代替。官员扛着一袋胡椒回家，得自己去集市贱卖掉才能换成钱。</p>
+        <div class="ans"><span class="lb">谜底</span><b>胡椒苏木折俸</b>。折算价定得高、实际价低，到手购买力不到一半。张居正的第一刀，砍在了所有人的钱袋子上。</div>
+      </div>
+      <div class="tale">
+        <span class="num">3</span>
+        <h3>👑 三个人的三角，撑起一整座朝廷</h3>
+        <p class="story">一个出主意的，一个能替皇帝盖章的，一个是皇帝亲妈。这三个人不散，命令就出得去，改革就推得动。</p>
+        <div class="ans"><span class="lb">谜底</span><b>权力铁三角</b>：李太后、冯保、张居正。麻烦在于——皇帝长大了，这个三角自己会裂开。</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 人物 ============ -->
+<section id="people">
+  <div class="wrap">
+    <div class="title"><span class="ico">🧑‍🚀</span><h2>人物小档案</h2></div>
+    <p class="lead">先认人，再看故事，会轻松很多。每个人在这本书里只干一样活。</p>
+    <div class="people">
+      <article class="person" style="--accent:#FBF0D4">
+        <div class="phead">
+          <div class="avatar">🎋</div>
+          <div><div class="pname">张居正</div><div class="prole">内阁首辅 · 主角</div></div>
+        </div>
+        <p>湖北江陵人，家里很穷，靠读书考进朝廷。当了十年首辅，把明朝的账本、税制和官场一起翻了一遍。做事又快又狠，人也倔。</p>
+        <div class="say">为天下的长治久安，纵刀山火海，仆置之度外，虽万死而不辞！</div>
+      </article>
+      <article class="person" style="--accent:#FFE9F0">
+        <div class="phead">
+          <div class="avatar">👦</div>
+          <div><div class="pname">万历皇帝朱翊钧</div><div class="prole">小皇帝 · 对手</div></div>
+        </div>
+        <p>九岁坐上龙椅，十几岁开始觉得自己该管事了。小时候被张居正教着、护着；长大后才发现，这个老师说话比皇帝还管用。</p>
+        <div class="say">（他几乎不说话，但长大以后做的每一件事，都是回答。）</div>
+      </article>
+      <article class="person" style="--accent:#EFEBFF">
+        <div class="phead">
+          <div class="avatar">👑</div>
+          <div><div class="pname">李太后</div><div class="prole">皇太后 · 盟友</div></div>
+        </div>
+        <p>万历的亲生母亲。丈夫一死，是她撑着朝廷；在张居正和冯保之间，她是最稳的那一环，也是最有可能翻脸的那一环。</p>
+        <div class="say">（她几乎不写剧本，但每次开口，整座紫禁城都要重排座次。）</div>
+      </article>
+      <article class="person" style="--accent:#E2FAF5">
+        <div class="phead">
+          <div class="avatar">🐯</div>
+          <div><div class="pname">冯保</div><div class="prole">司礼监掌印太监 · 盟友</div></div>
+        </div>
+        <p>太监里离皇帝最近的一个，手里握着"批红"的笔：张居正写好的奏旨，他盖上皇帝的章，事情才算数。</p>
+        <div class="say">（他笑起来很和气，转过身就能把人一屋子得罪光。）</div>
+      </article>
+      <article class="person" style="--accent:#FFF0DE">
+        <div class="phead">
+          <div class="avatar">🐍</div>
+          <div><div class="pname">高拱</div><div class="prole">前任首辅 · 对手</div></div>
+        </div>
+        <p>隆庆朝的老首辅，能力强、脾气硬，也想整顿吏治。他和掌印太监冯保势不两立，隆庆一死，就成了第一个被赶走的人。</p>
+        <div class="say">（他不是被打败的，他是被换掉的。）</div>
+      </article>
+      <article class="person" style="--accent:#FFF6DA">
+        <div class="phead">
+          <div class="avatar">📒</div>
+          <div><div class="pname">王国光</div><div class="prole">户部、吏部尚书 · 帮手</div></div>
+        </div>
+        <p>张居正手下最干实事的那个：钱由他管，官由他挑，张居正狠下来的手由他去落。他替张居正背了不少骂名。</p>
+        <div class="say">实施清田政策，你可是与天下所有缙绅大户为敌，这后果你想过没有？</div>
+      </article>
+      <article class="person" style="--accent:#FFE9F0">
+        <div class="phead">
+          <div class="avatar">📖</div>
+          <div><div class="pname">何心隐</div><div class="prole">泰州学派学者 · 良心</div></div>
+        </div>
+        <p>一个不肯闭嘴的读书人，早年和张居正相识相交。后来因为反对夺情、反对毁书院，最后被抓进武昌的牢里，死在里面。</p>
+        <div class="say">杀我者张居正也。</div>
+      </article>
+      <article class="person" style="--accent:#FFF0DE">
+        <div class="phead">
+          <div class="avatar">🩹</div>
+          <div><div class="pname">邹元标</div><div class="prole">进士 · 付代价的人</div></div>
+        </div>
+        <p>万历五年的进士，看不惯张居正夺情，上疏反对，结果被拖到宫门口打板子，一条腿被打断，落了终身残疾。</p>
+        <div class="say">（他被打瘸的那条腿，是这本书里最疼的东西。）</div>
+      </article>
+      <article class="person" style="--accent:#EFEBFF">
+        <div class="phead">
+          <div class="avatar">🌸</div>
+          <div><div class="pname">玉娘</div><div class="prole">歌女 · 那一处柔软</div></div>
+        </div>
+        <p>小说里的虚构人物，江南歌女。张居正在她身上看见的，不是丞相该有的样子——也是一个普通人会有的疲惫和贪恋。</p>
+        <div class="say">（她几乎没有台词，却让最铁硬的那个人露出了软肋。）</div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 主图 ============ -->
+<section id="map">
+  <div class="wrap">
+    <div class="title"><span class="ico">🕸️</span><h2>两张图：三角怎么转，账怎么算</h2></div>
+    <p class="lead">第一张看他靠什么撑住十年，第二张看他改了什么。看完这两张，整本书的骨架就有了。</p>
+
+    <div class="graph">
+      <svg viewBox="0 0 600 430" role="img" aria-label="三个圆分别是李太后、冯保、张居正，三条金线连成权力铁三角；下方一个独立的万历皇帝方框，用一条断开的红箭头指向三角，表示皇帝长大后要把权力拿回去">
+        <g stroke="#B2832C" stroke-width="5" fill="none" opacity=".5" stroke-linecap="round">
+          <line x1="125" y1="105" x2="475" y2="105"/>
+          <line x1="125" y1="105" x2="300" y2="235"/>
+          <line x1="475" y1="105" x2="300" y2="235"/>
+        </g>
+        <rect x="248" y="128" width="104" height="54" rx="14" fill="#FFFBF3"/>
+        <text x="300" y="156" text-anchor="middle" font-size="25" font-weight="800" fill="#8A621A">铁三角</text>
+        <text x="300" y="177" text-anchor="middle" font-size="16" fill="#9A7B3E">三个人一起转</text>
+
+        <g>
+          <circle cx="125" cy="105" r="50" fill="#EFEBFF" stroke="#DED5FF" stroke-width="3"/>
+          <text x="125" y="100" text-anchor="middle" font-size="23" font-weight="800" fill="#4A3E96">李太后</text>
+          <text x="125" y="125" text-anchor="middle" font-size="16" fill="#7A6FBD">皇帝的娘</text>
+        </g>
+        <g>
+          <circle cx="475" cy="105" r="50" fill="#E2FAF5" stroke="#C9F1E8" stroke-width="3"/>
+          <text x="475" y="100" text-anchor="middle" font-size="23" font-weight="800" fill="#1C6B5C">冯保</text>
+          <text x="475" y="125" text-anchor="middle" font-size="16" fill="#4C9487">掌印太监</text>
+        </g>
+        <g>
+          <circle cx="300" cy="235" r="50" fill="#FBF0D4" stroke="#EBD6A5" stroke-width="3"/>
+          <text x="300" y="230" text-anchor="middle" font-size="23" font-weight="800" fill="#8A621A">张居正</text>
+          <text x="300" y="255" text-anchor="middle" font-size="16" fill="#9A7B3E">内阁首辅</text>
+        </g>
+
+        <g>
+          <rect x="215" y="340" width="170" height="72" rx="18" fill="#FFE9F0" stroke="#FFC5D6" stroke-width="3"/>
+          <text x="300" y="370" text-anchor="middle" font-size="21" font-weight="800" fill="#C24C75">万历皇帝</text>
+          <text x="300" y="395" text-anchor="middle" font-size="16" fill="#B06789">九岁登基</text>
+        </g>
+        <line x1="300" y1="340" x2="300" y2="318" stroke="#C24C75" stroke-width="4" stroke-linecap="round"/>
+        <polygon points="293,318 307,318 300,306" fill="#C24C75"/>
+        <line x1="300" y1="298" x2="300" y2="287" stroke="#C24C75" stroke-width="4" stroke-linecap="round"/>
+        <text x="392" y="306" font-size="16" fill="#B06789">皇帝长大了</text>
+        <text x="392" y="328" font-size="16" fill="#B06789">要自己拿回权力</text>
+      </svg>
+      <div class="cap">图 1 · 张居正的十年，靠的是三个人；而毁掉这十年的，也是其中一个人长大</div>
+    </div>
+
+    <div class="subhead"><span class="dot"></span>再看第二张：他到底把什么改了</div>
+
+    <div class="graph">
+      <svg viewBox="0 0 620 360" role="img" aria-label="左边是改之前：农民要交粮食、布匹、柴草、差役四样；右边是改之后：只交一笔银子，中间一个箭头写着一条鞭法">
+        <rect x="10" y="46" width="250" height="280" rx="22" fill="#FFF0DE" stroke="#FFE0BE" stroke-width="3"/>
+        <text x="135" y="82" text-anchor="middle" font-size="24" font-weight="800" fill="#B26A12">改之前</text>
+        <g>
+          <rect x="30" y="100" width="210" height="40" rx="12" fill="#FFFFFF" stroke="#F0D9BE" stroke-width="2"/>
+          <text x="135" y="127" text-anchor="middle" font-size="19" fill="#6A5F52">交粮食</text>
+          <rect x="30" y="148" width="210" height="40" rx="12" fill="#FFFFFF" stroke="#F0D9BE" stroke-width="2"/>
+          <text x="135" y="175" text-anchor="middle" font-size="19" fill="#6A5F52">交布匹</text>
+          <rect x="30" y="196" width="210" height="40" rx="12" fill="#FFFFFF" stroke="#F0D9BE" stroke-width="2"/>
+          <text x="135" y="223" text-anchor="middle" font-size="19" fill="#6A5F52">交柴草</text>
+          <rect x="30" y="244" width="210" height="40" rx="12" fill="#FFFFFF" stroke="#F0D9BE" stroke-width="2"/>
+          <text x="135" y="271" text-anchor="middle" font-size="19" fill="#6A5F52">出徭役</text>
+        </g>
+        <text x="135" y="310" text-anchor="middle" font-size="18" fill="#8A7B66">十几种，账都记不清</text>
+
+        <rect x="360" y="46" width="250" height="280" rx="22" fill="#E2FAF5" stroke="#C9F1E8" stroke-width="3"/>
+        <text x="485" y="82" text-anchor="middle" font-size="24" font-weight="800" fill="#1C6B5C">改之后</text>
+        <text x="485" y="128" text-anchor="middle" font-size="19" fill="#4C9487">全部折算成银子</text>
+        <rect x="380" y="156" width="210" height="86" rx="16" fill="#FFFFFF" stroke="#8FD9C0" stroke-width="3"/>
+        <text x="485" y="198" text-anchor="middle" font-size="24" font-weight="800" fill="#1C6B5C">一笔银子</text>
+        <text x="485" y="224" text-anchor="middle" font-size="17" fill="#4C9487">按亩算，一口价</text>
+        <text x="485" y="286" text-anchor="middle" font-size="19" font-weight="800" fill="#1C6B5C">账目对得上</text>
+        <text x="485" y="312" text-anchor="middle" font-size="18" fill="#4C9487">官府和百姓都说得清</text>
+
+        <line x1="272" y1="186" x2="340" y2="186" stroke="#B2832C" stroke-width="6" stroke-linecap="round"/>
+        <polygon points="340,174 340,198 356,186" fill="#B2832C"/>
+        <text x="306" y="150" text-anchor="middle" font-size="19" font-weight="800" fill="#8A621A">一条鞭法</text>
+      </svg>
+      <div class="cap">图 2 · 一条鞭法把整个税制拧成一股绳：交什么还在变，但一次就交清了</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 故事幕 ============ -->
+<section id="acts">
+  <div class="wrap">
+    <div class="title"><span class="ico">🎬</span><h2>故事六幕</h2></div>
+    <p class="lead">书是按时间顺下来的，四卷合起来正好切成六幕。每一条都加了粗关键名词，读的时候留意它们。</p>
+    <div class="acts">
+      <div class="act">
+        <div class="actbody">
+          <div class="acthead"><span class="actno">第一幕</span><h3>老臣回朝，风暴已经在路上</h3></div>
+          <div class="chips"><span class="chip">🕐 隆庆年间</span><span class="chip">📍 北京紫禁城</span><span class="chip">😰 山雨欲来</span></div>
+          <ul>
+            <li>隆庆朝表面上是"中兴"：与蒙古议和（<b>俺答封贡</b>）、开放海禁（<b>隆庆开关</b>），戚继光镇守蓟镇一带，长城好多年没打过大战。</li>
+            <li>但真正在争的是另一件事——<b>谁替皇帝拿主意</b>。</li>
+            <li>高拱先被排挤出京，一年后又回朝做了首辅，主张整顿吏治，脾气峻烈。</li>
+            <li>隆庆皇帝身体一天不如一天，汤药都进不去。</li>
+            <li>高拱和掌印太监冯保势同水火——这笔账，两个人都记着。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="act">
+        <div class="actbody">
+          <div class="acthead"><span class="actno">第二幕</span><h3>九岁孩子登基，老首辅出局</h3></div>
+          <div class="chips"><span class="chip">🕐 隆庆六年（1572）</span><span class="chip">📍 北京·内阁与司礼监</span><span class="chip">😰 换班</span></div>
+          <ul>
+            <li>隆庆皇帝中风去世，年仅<b>九岁</b>的皇太子朱翊钧继位，改元<b>万历</b>。</li>
+            <li>皇帝太小批不了奏折，于是太后垂帘、冯保批红、内阁票拟，三种权力第一次凑到同一张桌上。</li>
+            <li>高拱不肯向新皇帝和太监低头，被一举<b>罢官回乡</b>。</li>
+            <li>张居正联手冯保和太后，拿下了<b>首辅</b>之位。</li>
+            <li>第一卷《木兰歌》到这儿结束：权力交接完毕，改革还没开始。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="act">
+        <div class="actbody">
+          <div class="acthead"><span class="actno">第三幕</span><h3>胡椒苏木：改革的第一声闷响</h3></div>
+          <div class="chips"><span class="chip">🕐 万历初年</span><span class="chip">📍 北京·户部与京官衙署</span><span class="chip">😰 怨声载道</span></div>
+          <ul>
+            <li>京官俸禄不发银子，改发官仓里堆着的<b>胡椒和苏木</b>，全城骂声。</li>
+            <li>张居正借一次京城官员考核（<b>京察</b>）整顿吏治，重点惩办四类人：贪赃枉法、结党营私、玩忽职守、怀私进邪。</li>
+            <li>文武官员从<b>十二万余人</b>裁到不足<b>九万八千人</b>。</li>
+            <li>李太后、张居正、冯保这个"铁三角"彻底稳住——第二卷就叫《水龙吟》。</li>
+            <li>教训：改革最先要付的代价，是被所有人骂。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="act">
+        <div class="actbody">
+          <div class="acthead"><span class="actno">第四幕</span><h3>把国家的账，一笔一笔算清楚</h3></div>
+          <div class="chips"><span class="chip">🕐 万历五年至九年</span><span class="chip">📍 北京·内阁与天下各省</span><span class="chip">😰 硬碰硬</span></div>
+          <ul>
+            <li><b>考成法</b>：每件公事都登记成三本账、写下截止日期，逾期不办直接降级罚俸。</li>
+            <li><b>清丈田亩</b>：全国重新量一遍土地，把大地主藏起来的田挖出来。纳税土地从四百多万顷回升到<b>七百万顷以上</b>。</li>
+            <li><b>一条鞭法</b>：万历九年推向全国，赋役合并、按亩折银，国家的账第一次算得清。</li>
+            <li>同时整顿驿递、税关、盐政、漕政、马政；启用潘季驯治黄河；重用戚继光守长城。</li>
+            <li>荆州知府赵谦为给他表功，<b>强拆民宅</b>修功德牌坊，闹出人命。</li>
+            <li>最后一件大事：父亲去世，他请"夺情"继续办公——士林反扑，好几位上疏的官员被廷杖。这卷叫《金缕曲》。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="act">
+        <div class="actbody">
+          <div class="acthead"><span class="actno">第五幕</span><h3>巅峰和裂痕，同时到来</h3></div>
+          <div class="chips"><span class="chip">🕐 万历十年（1582）</span><span class="chip">📍 北京 → 湖北江陵</span><span class="chip">😰 极盛亦极危</span></div>
+          <ul>
+            <li>万历七年，他替少年天子写了一份"<b>罪己诏</b>"，替皇帝挡过一劫，也埋下一根刺。</li>
+            <li>下令禁毁天下书院。学者<b>何心隐</b>公开反对，第二年被捕，死在武昌狱中。</li>
+            <li>同年，国丈修坟、拆牌坊、张居正父亲贪污等事接连爆出来——他开始四面受敌。</li>
+            <li>张居正回江陵葬父，<b>三十二人抬的大轿</b>、菜肴过百品，小说里写"首辅南归似帝王"。</li>
+            <li>万历渐渐亲政，权力一点点往回收；铁三角开始裂。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="act">
+        <div class="actbody">
+          <div class="acthead"><span class="actno">第六幕</span><h3>人死了，账本被烧了</h3></div>
+          <div class="chips"><span class="chip">🕐 万历十至十二年</span><span class="chip">📍 北京·张府与内阁</span><span class="chip">😰 一夜之间</span></div>
+          <ul>
+            <li>万历十年六月，张居正<b>病逝</b>在首辅任上，五十八岁。</li>
+            <li>同年十二月，盟友冯保下台并被抄家——三角塌了一角。</li>
+            <li>万历十二年四月，<b>抄张府家产</b>。长子张敬修受刑后写下绝命书自尽；家里十几口人被关在里面，后来饿死。</li>
+            <li>张居正被夺官削爵，<b>新政尽废</b>，考成法名存实亡。</li>
+            <li>第四卷《火凤凰》到这儿结束：人散了，账本也烧了。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 章节地图 ============ -->
+<section id="chapters">
+  <div class="wrap">
+    <div class="title"><span class="ico">🗺️</span><h2>章节地图：14 个台阶</h2></div>
+    <p class="lead">点开每一段，看"发生了什么"和"为什么重要"。想快速读完，读前六条就够了。</p>
+    <div class="beats">
+      <details class="beat">
+        <summary><span class="bno">01</span>隆庆驾崩，九岁孩子接班<span class="arw">▾</span></summary>
+        <div class="binner">
+          <p><span class="key">发生什么</span>1572年，隆庆皇帝中风去世，年仅九岁的皇太子朱翊钧继位，年号万历。皇帝太小批不了奏折，朝政由太后和内阁一起撑着。</p>
+          <p><span class="key q">为什么重要</span>一个九岁孩子没法做决定，"首辅"这个位置一下子变得空前重要——谁替皇帝拿主意，谁就等于半个皇帝。</p>
+        </div>
+      </details>
+      <details class="beat">
+        <summary><span class="bno">02</span>高拱被罢，张居正接棒<span class="arw">▾</span></summary>
+        <div class="binner">
+          <p><span class="key">发生什么</span>隆庆末年回朝复出的首辅高拱想整顿吏治，却和掌印太监冯保闹翻。隆庆一死，冯保联合张太后和张居正，高拱被罢官回乡。</p>
+          <p><span class="key q">为什么重要</span>张居正不是靠本事"当"上首辅的，是靠一次政治结盟当上的。往后十年，他所有的力量都来自这个三人小组。</p>
+        </div>
+      </details>
+      <details class="beat">
+        <summary><span class="bno">03</span>铁三角：三个人抱成团<span class="arw">▾</span></summary>
+        <div class="binner">
+          <p><span class="key">发生什么</span>张居正出主意，李太后是皇帝的母亲能压住儿子，冯保手里有"批红"的笔——奏折先到内阁票拟，最后由太监用皇帝的印章盖下来。</p>
+          <p><span class="key q">为什么重要</span>一个人不可能同时管钱、管人、管舆论。有了这个三角，张居正才能同时动人事、动财政、动皇帝。</p>
+        </div>
+      </details>
+      <details class="beat">
+        <summary><span class="bno">04</span>胡椒苏木折俸：全城骂他<span class="arw">▾</span></summary>
+        <div class="binner">
+          <p><span class="key">发生什么</span>京官的俸禄不发银子和铜钱，改发官仓里堆着的胡椒和苏木。折算价定得高、实际价低，官员扛回家自己贱卖掉换钱，到手购买力不到名义俸禄的一半。</p>
+          <p><span class="key q">为什么重要</span>这是他第一次动钱袋子，立刻得罪了所有拿俸禄的人。他由此明白：改革最先付的代价，是被人骂。</p>
+        </div>
+      </details>
+      <details class="beat">
+        <summary><span class="bno">05</span>京察：一次全国大考卷<span class="arw">▾</span></summary>
+        <div class="binner">
+          <p><span class="key">发生什么</span>张居正借一次京城官员考核整顿吏治，列出四类罪名重点惩办：贪赃枉法、结党营私、玩忽职守、怀私进邪。大量冗员被裁，文武官员从十二万余人减到不足九万八千人。</p>
+          <p><span class="key q">为什么重要</span>官少了、办差的人快了，朝廷第一次"跑得起来"。但被裁的官也是要还的债，这笔账记在了他名下。</p>
+        </div>
+      </details>
+      <details class="beat">
+        <summary><span class="bno">06</span>考成法：给每件事都写上期限<span class="arw">▾</span></summary>
+        <div class="binner">
+          <p><span class="key">发生什么</span>六部和都察院把下发的每一件政令登记成三本账：一本留本衙门，一本送六科，一本报内阁，每件事都写明期限。逾期没办的，直接降级罚俸。</p>
+          <p><span class="key q">为什么重要</span>明朝过去最烂的地方是"命令发下去没人管"。考成法把"办没办"变成能查的账。小说明确写了：这套办法行之数年，可以不加赋而国库就用足了。</p>
+        </div>
+      </details>
+      <details class="beat">
+        <summary><span class="bno">07</span>清丈田亩：把藏起来的田挖出来<span class="arw">▾</span></summary>
+        <div class="binner">
+          <p><span class="key">发生什么</span>万历六年起，全国重新丈量土地，把大地主隐瞒的田亩查出来。纳税土地从四百多万顷回升到七百万顷以上。</p>
+          <p><span class="key q">为什么重要</span>田是税的地基。地主藏田，少交的税就摊给了别人。清丈等于把不公平重新摊平——代价是得罪整个士绅阶层。</p>
+        </div>
+      </details>
+      <details class="beat">
+        <summary><span class="bno">08</span>一条鞭法：十几种税并成一笔银子<span class="arw">▾</span></summary>
+        <div class="binner">
+          <p><span class="key">发生什么</span>万历九年推向全国，把名目繁多的赋役合并，按亩折算成白银一次征收。</p>
+          <p><span class="key q">为什么重要</span>过去收税要实物：粮食要运、布要运、役要派。折成银子之后可以折算、可以流通，国家的账终于算得清。这也带来大量白银流入，推动了后来的商品经济。</p>
+        </div>
+      </details>
+      <details class="beat">
+        <summary><span class="bno">09</span>拆牌坊：改革撞到自己人<span class="arw">▾</span></summary>
+        <div class="binner">
+          <p><span class="key">发生什么</span>荆州知府赵谦为给张居正表功，强拆民宅、逼着百姓出力给他建功德牌坊，闹出人命。张居正把事情压了下去。</p>
+          <p><span class="key q">为什么重要</span>改革者最容易犯的错，就是用国家的力量给自己办私事。这件事让士绅和百姓同时对他有了意见。</p>
+        </div>
+      </details>
+      <details class="beat">
+        <summary><span class="bno">10</span>夺情：父亲去世，他不回去守孝<span class="arw">▾</span></summary>
+        <div class="binner">
+          <p><span class="key">发生什么</span>万历五年，张居正的父亲去世。按规矩他该解职回乡守孝三年，他不肯，提出"夺情"（请皇帝免了自己的孝，继续办公）。</p>
+          <p><span class="key q">为什么重要</span>这是全书最关键的一次选择。反对者说的不只是孝道，更是"首辅权力太大、没人敢管"。从这以后，他身边再也没有反对的声音。</p>
+        </div>
+      </details>
+      <details class="beat">
+        <summary><span class="bno">11</span>廷杖：有人被打断了腿<span class="arw">▾</span></summary>
+        <div class="binner">
+          <p><span class="key">发生什么</span>吴中行、赵用贤、艾穆、沈思孝、邹元标相继上疏反对夺情，结果全被"廷杖"——拖到宫门口挨板子。邹元标被打断一条腿，落了终身残疾。</p>
+          <p><span class="key q">为什么重要</span>反对的不是一个人的一次决定，而是"这个位置上的人可以不受任何约束"。张居正赢了这一仗，也因此和整个读书人群体彻底对立。</p>
+        </div>
+      </details>
+      <details class="beat">
+        <summary><span class="bno">12</span>禁书院：何心隐死在狱中<span class="arw">▾</span></summary>
+        <div class="binner">
+          <p><span class="key">发生什么</span>万历七年，张居正下令毁掉天下书院。泰州学派学者何心隐公开反对，写文章声言要"逐江陵去位"，第二年被逮捕，押往武昌，途中受刑，死在狱中。</p>
+          <p><span class="key q">为什么重要</span>何心隐不是坏人，他只是不肯不说话。改革要往前走，往往需要把反对的声音压下去——这是全书最沉重的部分，也是最值得和大人聊一聊的部分。</p>
+        </div>
+      </details>
+      <details class="beat">
+        <summary><span class="bno">13</span>罪己诏与南归：最荣耀的一次回家<span class="arw">▾</span></summary>
+        <div class="binner">
+          <p><span class="key">发生什么</span>万历七年，十几岁的皇帝被宫中太监引诱做了不体面的事。李太后要废掉他，张居正替皇帝写了一份认错的诏书，把责任推到太监和身边的人身上。随后他回江陵葬父，三十二人抬的大轿从北京一路排到南方。</p>
+          <p><span class="key q">为什么重要</span>皇帝保住了面子，也记住了这件事。十几年后，正是这个少年皇帝亲手清算了他。他给了皇帝最多的体面，也从此埋下了两人之间的裂痕。</p>
+        </div>
+      </details>
+      <details class="beat">
+        <summary><span class="bno">14</span>病逝与清算：账被一笔笔抹掉<span class="arw">▾</span></summary>
+        <div class="binner">
+          <p><span class="key">发生什么</span>万历十年六月张居正病逝，同年十二月冯保下台被抄。万历十二年四月抄张府家产，长子张敬修受刑后写绝命书自尽，家里十几口人被关在里面，后来饿死。张居正被夺官削爵，新政全部作废。</p>
+          <p><span class="key q">为什么重要</span>他花了十年、得罪了半个朝廷做成的改革，在他死后几乎立刻被推倒。真正留下的是那套账和那套办法——它们被废了，但下一批人知道该怎么做。</p>
+        </div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 小百科 ============ -->
+<section id="world">
+  <div class="wrap">
+    <div class="title"><span class="ico">🪐</span><h2>8 个关键词，看懂这本书</h2></div>
+    <p class="lead">这几个概念看懂了，这本书就懂了一大半。每张卡最后都有一句你生活里的比方。</p>
+    <div class="wiki">
+      <div class="card" style="background:var(--gold-soft);border-color:#EBD6A5;">
+        <h3>👑 首辅</h3>
+        <p>内阁里排在最前面、说了算的那个人。明朝没有正式丞相，实际管国的就是首辅。</p>
+        <div class="tip">💡 像公司里那个所有人一见就得站起来的老板。</div>
+      </div>
+      <div class="card" style="background:var(--purple-soft);border-color:#DED5FF;">
+        <h3>📋 内阁</h3>
+        <p>皇帝的秘书班子，本来只是帮忙出主意、拟批文，没有法定权力，实权来自皇帝的信任。</p>
+        <div class="tip">💡 像老板身边的秘书处：真正拍板的是老板一句话。</div>
+      </div>
+      <div class="card" style="background:var(--teal-soft);border-color:#C9F1E8;">
+        <h3>🔏 司礼监与批红</h3>
+        <p>太监里最贴近皇帝的一个衙门。掌印太监手里握着"批红"的笔，内阁写好的奏旨要他用皇帝的印章盖出来才算数。</p>
+        <div class="tip">💡 像老板把公章交给助理代盖，助理其实就握着开关。</div>
+      </div>
+      <div class="card" style="background:var(--orange-soft);border-color:#FFE0BE;">
+        <h3>📝 京察</h3>
+        <p>京城官员的一次大考核，考完按结果决定谁升、谁降、谁走人。</p>
+        <div class="tip">💡 像期末大考，考完就按成绩重新分班。</div>
+      </div>
+      <div class="card" style="background:var(--pink-soft);border-color:#FFC5D6;">
+        <h3>⏰ 考成法</h3>
+        <p>每件公事都登记成账、写明期限，逾期没交差的就降级、罚俸、追责。</p>
+        <div class="tip">💡 像老师给每个作业写上截止日期，交不上的要挨罚。</div>
+      </div>
+      <div class="card" style="background:var(--yellow-soft);border-color:#F3DFA4;">
+        <h3>🧮 清丈田亩</h3>
+        <p>全国重新量一遍土地，把大地主藏起来不报的那些田查出来补上税。</p>
+        <div class="tip">💡 像挨家挨户查消防隐患：大家都说自家没问题，那就挨个量。</div>
+      </div>
+      <div class="card" style="background:var(--purple-soft);border-color:#DED5FF;">
+        <h3>🧾 一条鞭法</h3>
+        <p>把名目繁多的赋役合并，折算成银子一次交清，从此税收只剩一个数。</p>
+        <div class="tip">💡 像把买水、买电、买煤的钱打包成一张账单。</div>
+      </div>
+      <div class="card" style="background:var(--gold-soft);border-color:#EBD6A5;">
+        <h3>⚱️ 夺情</h3>
+        <p>父母去世本该回家守孝三年，皇帝特批免掉，让你留在朝里继续办公。</p>
+        <div class="tip">💡 像运动会撞上家里红白事，学校特批你留下，但同学会一直记得。</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 对比表 ============ -->
+<section id="compare">
+  <div class="wrap">
+    <div class="title"><span class="ico">📊</span><h2>两个首辅，两条路</h2></div>
+    <p class="lead">高拱和张居正都想救这个朝廷，也都因为同样的原因被赶走。这张表帮你看清他们的区别。</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>对比项</th><th>张居正</th><th>高拱</th></tr></thead>
+        <tbody>
+          <tr><td>哪里人</td><td>湖北江陵，出身寒门，父亲是读书人</td><td>河南新郑，嘉靖年间的进士</td></tr>
+          <tr><td>上来先做什么</td><td>先清理人（京察），再清理账（税制）</td><td>想整顿边防和吏治，动静更大</td></tr>
+          <tr><td>和皇帝的关系</td><td>教皇帝读书、替皇帝拿主意，像老师加管家</td><td>更像敢当面顶撞皇上的老臣</td></tr>
+          <tr><td>靠什么上位</td><td>太后的信任 + 太监的印章 + 首辅的位子</td><td>隆庆皇帝的信任和旧日声望</td></tr>
+          <tr><td>为什么下台</td><td>皇帝长大要亲政，他不肯放权</td><td>隆庆一死，就和新皇帝身边的冯保对上了</td></tr>
+          <tr><td>结局</td><td>死后被清算，抄家夺爵，家人受难</td><td>罢官回乡，再没有回朝</td></tr>
+          <tr><td>共同点</td><td colspan="2">都不是贪图享受的人，都想整顿这个快撑不住的朝廷，也都因为得罪人付出了代价。张居正多走了一步，把账算到底——所以万历年间成了明朝最富庶的时期。</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 金句 ============ -->
+<section id="quotes">
+  <div class="wrap">
+    <div class="quotes">
+      <div class="title"><span class="ico">✨</span><h2>5 句值得抄在本子上的话</h2></div>
+      <div class="qitem">
+        <p>“为天下的长治久安，为富国强兵的实现，仆将以至诚至公之心，励精图治推行改革，纵刀山火海，仆置之度外，虽万死而不辞！”</p>
+        <span>—— 熊召政《张居正》中，张居正答尚书王国光</span>
+      </div>
+      <div class="qitem">
+        <p>“为朝廷为天下苍生计，我张居正早就做好了毁家殉国的准备，虽陷阱满路，众钻攒体，又有何惧？惟其如此，方能办得成一两件事体。”</p>
+        <span>—— 同上，谈“清丈田亩”这件事的代价</span>
+      </div>
+      <div class="qitem">
+        <p>“宫府一体，百辟从风，相权之重，本朝罕俪，部臣拱手受成，比于威君严父，又有加焉。”</p>
+        <span>—— 明·沈德符《万历野获编》，说张居正辅政时权力有多大</span>
+      </div>
+      <div class="qitem">
+        <p>“书生自有屠龙剑，儒者从来作帝师。……昭昭史迹留嗟叹，社稷安时宰相危！”</p>
+        <span>—— 熊召政为《张居正》写的卷首诗</span>
+      </div>
+      <div class="qitem">
+        <p>“我欣赏《张居正》，因为作者选择张居正这样一个‘实事求是’不顾个人成败，决心为了国家，反对特权，打击豪强，坚持制度与法治的人物……”</p>
+        <span>—— 金庸谈熊召政的《张居正》</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 想一想 ============ -->
+<section id="think">
+  <div class="wrap">
+    <div class="title"><span class="ico">💭</span><h2>读完可以聊一聊</h2></div>
+    <p class="lead">这本书没有标准答案，只有很多值得争一争的问题。</p>
+    <div class="think">
+      <div class="qitem2"><div class="qnum">1</div><p>张居正为了改革，让很多人丢了官、被打了板子，甚至有人死在牢里。<b>如果你是他，你会按那个按钮吗？</b></p></div>
+      <div class="qitem2"><div class="qnum">2</div><p>一条鞭法把老百姓交的税，从“搬一车粮食”变成“交一笔银子”。有人说这样更省事，有人说只是换了个方式占便宜。<b>你站哪边？为什么？</b></p></div>
+      <div class="qitem2"><div class="qnum">3</div><p>万历皇帝从小被张居正管到大，等他要亲政、想自己拿回权力的时候，张居正不肯松手。<b>这是“有魄力”，还是“不把人当回事”？</b></p></div>
+      <div class="qitem2"><div class="qnum">4</div><p>父亲去世，按规矩要回家守孝三年。张居正选择留在京城继续办公。<b>你怎么看待他这个决定？</b></p></div>
+      <div class="qitem2"><div class="qnum">5</div><p>一个人用十年做成了大事，却在自己死后被抄了家，家人受难。有人说他是“鞠躬尽瘁”，也有人说“他这是在害人”。<b>你更愿意用哪一个词？</b></p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 小词典 ============ -->
+<section id="words">
+  <div class="wrap">
+    <div class="title"><span class="ico">🔤</span><h2>读这本书会遇到的小词</h2></div>
+    <p class="lead">遇到不认识的名词，回来查一下就好。</p>
+    <div class="words">
+      <dl class="word"><dt>首辅<em>官职</em></dt><dd>内阁里说了算的第一人。类比：公司里那个所有人一见就得站起来的老板。</dd></dl>
+      <dl class="word"><dt>内阁<em>机构</em></dt><dd>皇帝的秘书班子，靠信任拿实权。类比：老板身边的秘书处。</dd></dl>
+      <dl class="word"><dt>司礼监<em>机构</em></dt><dd>太监里最贴近皇帝的一个衙门，掌印太监在这里。类比：贴着老板办公的那间屋子。</dd></dl>
+      <dl class="word"><dt>批红<em>制度</em></dt><dd>内阁写好的奏旨，要由太监用皇帝的印章盖出来才生效。类比：老板把章交给助理代盖。</dd></dl>
+      <dl class="word"><dt>京察<em>考核</em></dt><dd>京城官员的一次大考核，考完就定去留升降。类比：期末大考。</dd></dl>
+      <dl class="word"><dt>考成法<em>制度</em></dt><dd>每件公事写明期限、逾期就罚的查账办法。类比：作业的截止日期。</dd></dl>
+      <dl class="word"><dt>清丈田亩<em>政策</em></dt><dd>全国重新量一遍土地，把藏起来的田找出来。类比：挨家挨户查一遍消防。</dd></dl>
+      <dl class="word"><dt>一条鞭法<em>制度</em></dt><dd>把十几种赋役合并，折算成银子一次交清。类比：把零散账单合成一张。</dd></dl>
+      <dl class="word"><dt>夺情<em>制度</em></dt><dd>父母去世本该守孝三年，皇帝特批免了让他留任办公。类比：运动会期间家里有红白事，学校特批你留下。</dd></dl>
+      <dl class="word"><dt>丁忧<em>制度</em></dt><dd>父母去世后离职回乡守孝三年。类比：请长假办丧事。</dd></dl>
+      <dl class="word"><dt>廷杖<em>刑罚</em></dt><dd>在宫门口挨板子的刑罚。类比：当众罚站加体罚。</dd></dl>
+      <dl class="word"><dt>缙绅<em>群体</em></dt><dd>有功名、有田产的读书人，是清丈田亩时最大的阻力。类比：小区里既有钱又有学历的那群人。</dd></dl>
+      <dl class="word"><dt>太仓<em>机构</em></dt><dd>国库，皇帝的粮仓和银库。类比：公司的钱柜子。</dd></dl>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 终章 ============ -->
+<section id="finale">
+  <div class="wrap">
+    <div class="finale">
+      <div class="ball">🧾</div>
+      <h3>最后一笔账</h3>
+      <p>一个人花十年，把一个国家的账算得清清楚楚：谁欠了多少税、谁该当什么官、该什么时候办完，全都写在册子上。十年之后他人没了，册子被烧了，他自己的家被抄了个精光。可他留下的那套算法，已经没法假装没发生过了。</p>
+      <div class="q">如果你是他，你会在按下那个按钮之前，先想想身后事吗？</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 给家长 ============ -->
+<section id="parent">
+  <div class="wrap">
+    <div class="title"><span class="ico">👨‍👩‍👧</span><h2>给家长：这本书有重量</h2></div>
+    <div class="parent">
+      <h3>先说清楚：这本书有“重量”</h3>
+      <p>它不是简单的“好人做好事”的故事。下面这些内容确实在里面，本导读的处理方式也一并写清楚：</p>
+      <ul>
+        <li><b>廷杖与伤残：</b>有官员被拖到宫门口挨板子，其中一位被打断一条腿，终身残疾。本页写的是伤情和后果，<b>不写施刑过程</b>。</li>
+        <li><b>牢狱与死亡：</b>一位学者因为公开反对改革被捕，关在武昌的监狱里死在里面。本页写他被捕、押送、最后没能出来，<b>不写刑讯细节</b>。</li>
+        <li><b>抄家与自尽：</b>张居正死后两年多，家里被抄，长子受刑后写绝命书自尽，家里十几口人被关在里面，后来饿死。这是全书最沉的一段，建议孩子十岁以上再读。</li>
+        <li><b>宫闱丑闻：</b>小皇帝被身边太监引诱做出不体面的事，牵涉到太子的废立。本页只写“小皇帝与首辅之间出现裂痕”，<b>不写细节</b>。</li>
+        <li><b>改革本身也不干净：</b>书里拆民宅修功德牌坊、用有贪污劣迹的官员去平叛（熊召政写它叫“以毒攻毒”）。<b>这本书不是“按好人和坏人分账”的故事</b>，别用那种方式讲给孩子听。</li>
+      </ul>
+      <p>建议：<b>10 岁以上</b>可以自己读人物、小百科和章节地图；<b>9 岁以下建议亲子共读</b>，遇到“廷杖”“抄家”那几段，大人在旁边说一句“这是真实会发生的事”会很有帮助。</p>
+
+      <h3 style="margin-top:18px;">三种读法，挑一种</h3>
+      <div class="route">
+        <div><b>路线 A · 兴趣优先：</b>先读“三个比喻”那一节，再直接翻到故事六幕，从第三幕“胡椒苏木”开始——那是全书最好笑也最扎心的一段。</div>
+        <div><b>路线 B · 顺着读：</b>按本页顺序读完“章节地图”，每读完一段回来对一次六幕。</div>
+        <div><b>路线 C · 只讲故事：</b>读不下去太正常了，先用“三句话讲完”那一节，让孩子把书讲给你听一遍，再看他想不想往下读。</div>
+      </div>
+
+      <h3 style="margin-top:18px;">想读得更深？</h3>
+      <p>工作区里还有一份 <a href="../万历十五年/万历十五年-小小读者导读.html">《万历十五年》导读</a>，写的是同一时期的同一批人，但角度完全不同：一份是黄仁宇冷静地拆结构，一份是熊召政把结构写成戏。读完《张居正》再读它，孩子会自己发现哪些事两边说的一样、哪些事两边说法不一样——这个发现比多读十页都值钱。</p>
+
+      <p style="margin-top:14px;font-size:13.6px;color:#8A7B66;">本页只覆盖《张居正》四卷全本（至张居正身后抄家、新政作废为止），不含万历三十年以后的结局，也不涉及电视剧版的改动。本页为故事梳理与阅读辅助，不是原文节选；读原著，才是正餐。</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="stars">✦ ✦ ✦</div>
+    <p>《张居正》· 小小读者导读<br>
+    熊召政 · 四卷本（《木兰歌》《水龙吟》《金缕曲》《火凤凰》）<br>
+    为小学生重述 · 共 6 幕 / 14 个情节台阶 / 9 位人物<br>
+    <span style="font-size:12px;">本页为故事梳理与阅读辅助，非原文节选。读原著，才是正餐。</span></p>
+  </div>
+</footer>
+
+<button class="top" id="topBtn" aria-label="回到顶部">↑</button>
+
+<script>
+  var topBtn = document.getElementById('topBtn');
+  window.addEventListener('scroll', function(){
+    if (window.scrollY > 600) { topBtn.classList.add('on'); }
+    else { topBtn.classList.remove('on'); }
+  });
+  topBtn.addEventListener('click', function(){
+    window.scrollTo({top:0, behavior:'smooth'});
+  });
+
+  var first = document.querySelector('details.beat');
+  if (first) { first.open = true; }
+</script>
+</body>
+</html>

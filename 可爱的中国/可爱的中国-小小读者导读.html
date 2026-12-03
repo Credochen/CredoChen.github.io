@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<!--
+  童趣单页导读（kid-book-guide）·《可爱的中国》（方志敏 狱中文稿集）
+  主色：橘红 #E0623F（热血、信念、土地）· 单文件、零外链
+  覆盖：《可爱的中国》+《清贫》+《死！》+ 手稿"越狱"全貌
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>可爱的中国 · 小小读者导读</title>
+<meta name="description" content="把方志敏的《可爱的中国》拆成小朋友看得懂的故事：一个人用一封信，把祖国写成了一个妈妈。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E%F0%9F%93%96%3C/text%3E%3C/svg%3E">
+<style>
+  /* ================================================================
+     kid-book-guide 设计系统（本册主色 = 橘红）。
+     原则：单文件、零外链、浅色底、圆角 26、正文 16.5/1.9。
+     标题高亮条保持黄→粉渐变（系列视觉签名，不随主色变）。
+     ================================================================ */
+
+  :root{
+    --cream:#FFFBF3;
+    --paper:#FFFFFF;
+    --ink:#33305A;
+    --ink-soft:#6C688E;
+    --ink-faint:#9A96B4;
+    --purple:#7C6BFF;
+    --purple-soft:#EFEBFF;
+    --orange:#FF9E3D;
+    --orange-soft:#FFF0DE;
+    --pink:#FF7EA8;
+    --pink-soft:#FFE9F0;
+    --teal:#2FC5AB;
+    --teal-soft:#E2FAF5;
+    --yellow:#FFC93C;
+    --yellow-soft:#FFF6DA;
+    --line:#EDE4D5;
+    --dark:#3B3563;
+    --gold:#E0623F;
+    --gold-deep:#A8402A;
+    --gold-soft:#FFE9DF;
+    --gold-line:#F7C9B5;
+    --radius:26px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    font-family:"PingFang SC","Hiragino Sans GB","Source Han Sans SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+    background-color:var(--cream);
+    background-image:
+      radial-gradient(circle at 12% 8%, rgba(255,201,60,.16), transparent 22%),
+      radial-gradient(circle at 88% 12%, rgba(124,107,255,.12), transparent 24%),
+      radial-gradient(circle at 50% 92%, rgba(47,197,171,.09), transparent 26%),
+      radial-gradient(#EFE6D6 1.2px, transparent 1.2px);
+    background-size:auto,auto,auto,26px 26px;
+    color:var(--ink);
+    font-size:16.5px;
+    line-height:1.9;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1060px;margin:0 auto;padding:0 22px;}
+
+  /* ---------- 顶部导航 ---------- */
+  .nav{
+    position:sticky;top:0;z-index:50;
+    backdrop-filter:blur(10px);
+    background:rgba(255,251,243,.92);
+    border-bottom:2px dashed var(--line);
+  }
+  .nav .wrap{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-top:10px;padding-bottom:10px;}
+  .nav .brand{font-weight:800;font-size:15px;margin-right:6px;letter-spacing:.5px;}
+  .nav a{
+    font-size:13.5px;color:var(--ink-soft);text-decoration:none;
+    padding:5px 12px;border-radius:999px;border:1.5px solid transparent;white-space:nowrap;
+    transition:.2s;
+  }
+  .nav a:hover{background:var(--purple-soft);border-color:#DCD3FF;color:var(--purple);}
+  .nav a.prev{background:var(--purple-soft);color:#5B4BE0;border-color:#DCD3FF;font-weight:700;}
+
+  /* ---------- 封面 ---------- */
+  .hero{padding:54px 0 10px;text-align:center;position:relative;}
+  .kicker{
+    display:inline-block;font-size:13px;letter-spacing:3px;color:#fff;
+    background:linear-gradient(120deg,#A8402A,#F08A62);
+    padding:6px 18px;border-radius:999px;font-weight:700;
+    box-shadow:0 8px 18px rgba(224,98,63,.26);
+    transform:rotate(-2deg);
+  }
+  h1{font-size:clamp(28px,5vw,48px);line-height:1.32;margin:20px 0 6px;letter-spacing:2px;font-weight:900;}
+  h1 .hl{
+    background:linear-gradient(transparent 58%, #FFE28A 58%, #FFE28A 92%, transparent 92%);
+    padding:0 4px;
+  }
+  .sub{color:var(--ink-soft);font-size:16px;margin:0 auto;max-width:670px;}
+  .cover{margin:26px 0 6px;}
+  .cover svg{width:100%;height:auto;display:block;border-radius:30px;box-shadow:0 18px 42px rgba(224,98,63,.16);}
+  .badges{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:18px;}
+  .badge{
+    background:#fff;border:2px solid var(--line);border-radius:999px;
+    padding:6px 14px;font-size:13px;color:var(--ink-soft);
+    box-shadow:0 4px 0 #F2EADA;
+  }
+  .badge b{color:var(--ink);}
+
+  /* ---------- 通用板块 ---------- */
+  section{padding:46px 0 6px;}
+  .title{display:flex;align-items:center;gap:12px;margin:0 0 8px;}
+  .title .ico{font-size:28px;line-height:1;}
+  .title h2{
+    font-size:clamp(21px,3vw,28px);margin:0;font-weight:900;letter-spacing:1px;
+    display:inline-block;padding:0 6px 3px;
+    background-image:linear-gradient(90deg,#FFE9A8,#FFD0DF);
+    background-repeat:no-repeat;background-size:100% 12px;background-position:0 88%;
+    border-radius:4px;
+  }
+  .lead{color:var(--ink-soft);margin:6px 0 22px;font-size:15.5px;}
+
+  .card{background:var(--paper);border:2px solid var(--line);border-radius:var(--radius);padding:24px 26px;box-shadow:0 10px 26px rgba(107,95,160,.07);}
+
+  /* ---------- 一句话 ---------- */
+  .oneline{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;}
+  .oneline .card{border-radius:22px;padding:20px 22px;}
+  .oneline h3{margin:0 0 6px;font-size:17px;display:flex;align-items:center;gap:8px;}
+  .oneline p{margin:0;font-size:15px;color:var(--ink-soft);}
+  .c1{background:var(--purple-soft);border-color:#DED5FF;}
+  .c2{background:var(--orange-soft);border-color:#FFE0BE;}
+  .c3{background:var(--gold-soft);border-color:var(--gold-line);}
+
+  /* ---------- 人物 ---------- */
+  .people{display:grid;grid-template-columns:repeat(auto-fit,minmax(275px,1fr));gap:18px;}
+  .person{
+    background:var(--paper);border:2px solid var(--line);border-radius:24px;
+    padding:20px 20px 18px;position:relative;overflow:hidden;
+    box-shadow:0 8px 20px rgba(107,95,160,.06);
+    transition:transform .18s ease, box-shadow .18s ease;
+  }
+  .person:hover{transform:translateY(-4px);box-shadow:0 16px 30px rgba(107,95,160,.13);}
+  .person::before{
+    content:"";position:absolute;right:-30px;top:-30px;width:88px;height:88px;border-radius:50%;
+    background:var(--accent,var(--purple-soft));opacity:.55;
+  }
+  .phead{display:flex;align-items:center;gap:12px;margin-bottom:10px;position:relative;}
+  .avatar{
+    width:52px;height:52px;flex:0 0 52px;border-radius:18px;
+    display:flex;align-items:center;justify-content:center;font-size:26px;
+    background:var(--accent,var(--purple-soft));border:2px solid rgba(255,255,255,.9);
+    box-shadow:0 4px 10px rgba(107,95,160,.12);
+  }
+  .pname{font-weight:900;font-size:18px;line-height:1.3;}
+  .prole{font-size:12.5px;color:var(--ink-faint);letter-spacing:.5px;}
+  .person p{margin:0;font-size:14.6px;color:var(--ink-soft);}
+  .say{margin-top:12px;font-size:13.5px;color:var(--ink);background:#FCF7EC;border:1.5px dashed #E9DCC4;border-radius:14px 14px 14px 4px;padding:9px 12px;}
+  .say::before{content:"“";font-weight:900;color:var(--purple);}
+  .say::after{content:"”";font-weight:900;color:var(--purple);}
+
+  /* ---------- SVG 图容器 ---------- */
+  .graph{background:var(--paper);border:2px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:0 10px 26px rgba(107,95,160,.07);}
+  .graph svg{width:100%;height:auto;display:block;}
+  .graph .cap{text-align:center;font-size:13.5px;color:var(--ink-faint);padding:8px 0 4px;}
+  .subhead{display:flex;align-items:center;gap:9px;font-weight:800;font-size:17px;margin:26px 0 12px;}
+  .subhead .dot{width:10px;height:10px;border-radius:50%;background:var(--gold);}
+
+  /* ---------- 三个入口 ---------- */
+  .tales{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;}
+  .tale{
+    background:#fff;border:2px solid var(--gold-line);border-radius:24px;
+    padding:22px 22px 20px;position:relative;box-shadow:0 10px 24px rgba(224,98,63,.09);
+  }
+  .tale .num{
+    position:absolute;right:16px;top:14px;width:34px;height:34px;border-radius:50%;
+    background:var(--gold-soft);color:var(--gold);border:1.5px solid var(--gold-line);
+    display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px;
+  }
+  .tale h3{margin:0 0 8px;font-size:17px;font-weight:900;padding-right:40px;}
+  .tale .story{font-size:14.2px;color:var(--ink-soft);margin:0 0 12px;}
+  .tale .ans{
+    font-size:13.6px;background:var(--purple-soft);border-radius:14px;padding:10px 13px;
+    color:#4A3E96;line-height:1.8;
+  }
+  .tale .ans b{color:#3A2E86;}
+  .tale .ans .lb{display:block;font-size:11.5px;letter-spacing:1.5px;color:#8A80C4;font-weight:800;margin-bottom:3px;}
+
+  /* ---------- 六幕 ---------- */
+  .acts{position:relative;padding-left:34px;}
+  .acts::before{content:"";position:absolute;left:11px;top:8px;bottom:12px;border-left:3px dotted #E7D8BB;}
+  .act{position:relative;margin-bottom:20px;}
+  .act::before{
+    content:"";position:absolute;left:-34px;top:26px;width:20px;height:20px;border-radius:50%;
+    background:#fff;border:4px solid var(--purple);box-shadow:0 0 0 4px #F3EEFF;
+  }
+  .act:nth-child(2)::before{border-color:var(--orange);}
+  .act:nth-child(3)::before{border-color:var(--pink);}
+  .act:nth-child(4)::before{border-color:var(--teal);}
+  .act:nth-child(5)::before{border-color:var(--dark);}
+  .act:nth-child(6)::before{border-color:var(--gold);}
+  .actbody{background:var(--paper);border:2px solid var(--line);border-radius:22px;padding:18px 22px;box-shadow:0 8px 20px rgba(107,95,160,.06);}
+  .acthead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px;}
+  .actno{font-size:12px;font-weight:800;letter-spacing:1px;color:#fff;background:var(--purple);padding:3px 10px;border-radius:8px;}
+  .act:nth-child(2) .actno{background:var(--orange);}
+  .act:nth-child(3) .actno{background:var(--pink);}
+  .act:nth-child(4) .actno{background:var(--teal);}
+  .act:nth-child(5) .actno{background:var(--dark);}
+  .act:nth-child(6) .actno{background:var(--gold);}
+  .acthead h3{margin:0;font-size:18.5px;font-weight:900;}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 6px;}
+  .chip{font-size:12px;color:var(--ink-soft);background:#FBF6EA;border:1.5px solid #EFE4CE;border-radius:999px;padding:2px 10px;}
+  .actbody ul{margin:8px 0 0;padding-left:20px;}
+  .actbody li{font-size:14.8px;color:var(--ink-soft);margin-bottom:6px;}
+  .actbody li b{color:var(--ink);}
+
+  /* ---------- 折叠章节卡 ---------- */
+  .beats{display:grid;gap:10px;}
+  details.beat{background:var(--paper);border:2px solid var(--line);border-radius:18px;padding:4px 18px;box-shadow:0 6px 16px rgba(107,95,160,.05);transition:.2s;}
+  details.beat[open]{border-color:#F7C9B5;box-shadow:0 12px 26px rgba(224,98,63,.14);}
+  details.beat summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:12px 0;font-weight:800;font-size:15.8px;outline:none;}
+  details.beat summary::-webkit-details-marker{display:none;}
+  .bno{flex:0 0 34px;height:34px;border-radius:12px;background:var(--gold-soft);color:var(--gold);display:flex;align-items:center;justify-content:center;font-size:13.5px;font-weight:900;}
+  details.beat .arw{margin-left:auto;color:var(--ink-faint);font-size:13px;transition:.2s;}
+  details.beat[open] .arw{transform:rotate(180deg);}
+  .binner{padding:2px 0 16px 46px;font-size:14.8px;color:var(--ink-soft);}
+  .binner p{margin:0 0 8px;display:flex;gap:9px;align-items:flex-start;}
+  .binner .key{flex:0 0 auto;font-size:12px;font-weight:800;color:#fff;background:var(--teal);padding:1px 8px;border-radius:6px;margin-top:4px;}
+  .binner .key.q{background:var(--orange);}
+
+  /* ---------- 小百科 ---------- */
+  .wiki{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;}
+  .wiki .card{padding:20px;border-radius:22px;}
+  .wiki h3{margin:0 0 8px;font-size:16.5px;display:flex;align-items:center;gap:8px;}
+  .wiki p{margin:0;font-size:14.4px;color:var(--ink-soft);}
+  .wiki .tip{margin-top:10px;font-size:13px;color:var(--purple);background:var(--purple-soft);border-radius:12px;padding:7px 11px;}
+
+  /* ---------- 表格 ---------- */
+  .tablewrap{overflow-x:auto;border-radius:22px;border:2px solid var(--line);background:#fff;box-shadow:0 10px 24px rgba(107,95,160,.07);}
+  table{border-collapse:collapse;width:100%;min-width:680px;font-size:14.5px;}
+  th,td{padding:13px 16px;text-align:left;border-bottom:1.5px solid #F4EDE0;vertical-align:top;}
+  thead th{background:#FCF6E9;font-weight:900;font-size:14px;letter-spacing:.5px;color:var(--ink);}
+  tbody tr:last-child td{border-bottom:none;}
+  td:first-child{font-weight:800;color:var(--ink);background:#FFFDF8;white-space:nowrap;}
+  tbody tr:hover td{background:#FFF9EC;}
+
+  /* ---------- 终章卡 ---------- */
+  .finale{
+    background:linear-gradient(150deg,#FFF8E4,#F7EEFF 60%,#FFEFE9);
+    border:3px solid var(--gold-line);border-radius:var(--radius);
+    padding:32px 30px;text-align:center;box-shadow:0 18px 36px rgba(224,98,63,.14);
+  }
+  .finale .ball{
+    width:74px;height:74px;margin:0 auto 14px;border-radius:50%;
+    background:radial-gradient(circle at 32% 28%, #FFF3DC, #FFD9A8 55%, #F7BE8E);
+    border:3px solid #fff;box-shadow:0 10px 22px rgba(224,98,63,.24), inset 0 0 0 2px #FFE0C9;
+    display:flex;align-items:center;justify-content:center;font-size:28px;
+  }
+  .finale h3{margin:0 0 8px;font-size:21px;font-weight:900;color:#5C4A12;}
+  .finale p{margin:0 auto;max-width:640px;font-size:15px;color:#7A6A46;line-height:1.95;}
+  .finale .q{margin-top:14px;font-size:14px;color:#A8402A;font-weight:800;}
+
+  /* ---------- 金句 ---------- */
+  .quotes{
+    background:radial-gradient(circle at 20% 20%, #4A4374, #2C2A4A 60%, #23213E);
+    border-radius:var(--radius);padding:34px 30px;color:#F4F1FF;
+    position:relative;overflow:hidden;box-shadow:0 20px 40px rgba(44,42,74,.25);
+  }
+  .quotes::after{
+    content:"";position:absolute;inset:0;
+    background-image:radial-gradient(#ffffff 1px, transparent 1px);
+    background-size:44px 44px;opacity:.10;pointer-events:none;
+  }
+  .quotes h2{color:#fff;}
+  .quotes .title h2{background-image:none;padding-left:6px;}
+  .qitem{position:relative;padding:14px 0 14px 22px;border-left:3px solid rgba(255,226,138,.55);margin-bottom:6px;}
+  .qitem p{margin:0 0 4px;font-size:17px;font-weight:700;line-height:1.75;color:#FFF8E6;}
+  .qitem span{font-size:12.5px;color:#B9B3D8;letter-spacing:.5px;}
+
+  /* ---------- 想一想 ---------- */
+  .think{display:grid;gap:12px;}
+  .qitem2{display:flex;gap:14px;align-items:flex-start;background:#fff;border:2px dashed #E4D9C4;border-radius:18px;padding:16px 18px;}
+  .qnum{flex:0 0 30px;height:30px;border-radius:50%;background:var(--yellow-soft);color:#B98A00;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px;border:1.5px solid #F3DFA4;}
+  .qitem2 p{margin:0;font-size:15px;color:var(--ink-soft);}
+  .qitem2 p b{color:var(--ink);}
+
+  /* ---------- 小词典 ---------- */
+  .words{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;}
+  .word{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:13px 16px;}
+  .word dt{font-weight:900;font-size:14.8px;margin-bottom:3px;}
+  .word dt em{font-style:normal;color:var(--purple);font-size:12px;margin-left:6px;font-weight:700;}
+  .word dd{margin:0;font-size:13.6px;color:var(--ink-soft);line-height:1.75;}
+
+  /* ---------- 家长提示 ---------- */
+  .parent{background:linear-gradient(140deg,#FFF6E4,#FFEFF4);border:2px solid #F6E3C6;border-radius:var(--radius);padding:26px 28px;}
+  .parent h3{margin:0 0 10px;font-size:18px;}
+  .parent p{margin:0 0 8px;font-size:14.8px;color:#6A5F52;}
+  .parent ul{margin:0 0 10px;padding-left:20px;font-size:14.6px;color:#6A5F52;}
+  .parent li{margin-bottom:7px;}
+  .parent .route{display:grid;gap:8px;margin-top:12px;}
+  .parent .route div{font-size:14.4px;color:#6A5F52;background:rgba(255,255,255,.7);border-radius:12px;padding:9px 13px;}
+  .parent a{color:var(--gold-deep);font-weight:800;text-decoration:none;border-bottom:2px solid var(--gold-line);}
+
+  footer{text-align:center;color:var(--ink-faint);font-size:13px;padding:44px 0 56px;line-height:2;}
+  footer .stars{font-size:18px;letter-spacing:6px;color:var(--yellow);}
+  .top{
+    position:fixed;right:20px;bottom:22px;z-index:60;width:46px;height:46px;border-radius:50%;
+    border:2px solid #E7DCC6;background:#fff;color:var(--gold);font-size:18px;cursor:pointer;
+    box-shadow:0 8px 20px rgba(107,95,160,.16);display:none;align-items:center;justify-content:center;
+  }
+  .top.on{display:flex;}
+
+  @media (max-width:720px){
+    body{font-size:16px;}
+    .card,.actbody,.tale{padding:18px;}
+    .acts{padding-left:26px;}
+    .act::before{left:-26px;width:16px;height:16px;border-width:3px;}
+    .acts::before{left:7px;}
+    .quotes{padding:24px 20px;}
+    .nav a{font-size:12.5px;padding:4px 9px;}
+    .binner{padding-left:0;}
+    .finale{padding:24px 20px;}
+    .parent{padding:20px 18px;}
+  }
+
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="wrap">
+    <span class="brand">📖 红色经典 · 小小读者版</span>
+    <a href="#oneline">3分钟版</a>
+    <a href="#entrance">三个入口</a>
+    <a href="#people">人物</a>
+    <a href="#map">两张图</a>
+    <a href="#acts">故事</a>
+    <a href="#chapters">章节地图</a>
+    <a href="#world">小百科</a>
+    <a href="#compare">对比表</a>
+    <a href="#words">小词典</a>
+    <a href="#parent">给家长</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="kicker">方志敏 ·《可爱的中国》</span>
+    <h1>他把祖国写成一个妈妈，<br><span class="hl">然后用生命去救她</span></h1>
+    <p class="sub">1935年，一个36岁的人被关进南昌的牢房，出不去了。他就用一支笔给外面的朋友写了一封信——把祖国写成一个妈妈，说她好看，说她正在被欺负，说总有一天她会重新变美。</p>
+
+    <div class="cover">
+      <svg viewBox="0 0 1000 300" role="img" aria-label="牢房一角：一个人坐在书桌前写信，桌上摊着信纸和墨盒，旁边地上放着一副打开的脚镣；右侧高窗外是明亮的大好河山和长城，窗边飘进几片花瓣">
+        <defs>
+          <linearGradient id="skyT" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#FDF5E4"/>
+            <stop offset="55%" stop-color="#F3F1FF"/>
+            <stop offset="100%" stop-color="#F2FCF7"/>
+          </linearGradient>
+          <linearGradient id="lightT" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#FFF6DA" stop-opacity=".85"/>
+            <stop offset="100%" stop-color="#FFF6DA" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <rect width="1000" height="300" rx="30" fill="url(#skyT)"/>
+        <g fill="#CFC4E4">
+          <circle cx="90" cy="40" r="2.2"/><circle cx="200" cy="72" r="1.7"/>
+          <circle cx="320" cy="34" r="2"/><circle cx="470" cy="66" r="2.4"/>
+          <circle cx="590" cy="36" r="1.8"/><circle cx="330" cy="96" r="1.6"/>
+        </g>
+
+        <!-- 高窗与窗外的山河 -->
+        <g>
+          <rect x="640" y="28" width="300" height="192" rx="14" fill="#FFF6DA" stroke="#E3C98C" stroke-width="5"/>
+          <clipPath id="winClip"><rect x="646" y="34" width="288" height="180" rx="9"/></clipPath>
+          <g clip-path="url(#winClip)">
+            <rect x="646" y="34" width="288" height="180" fill="#EAF6FF"/>
+            <circle cx="880" cy="74" r="26" fill="#FFE28A"/>
+            <path d="M646 160 L740 96 L820 150 L934 88 L934 214 L646 214 Z" fill="#B9D9C6"/>
+            <path d="M646 186 L700 150 L760 184 L840 140 L934 178 L934 214 L646 214 Z" fill="#8FC0A6"/>
+            <!-- 长城剪影 -->
+            <g fill="#D9A66A">
+              <rect x="676" y="182" width="130" height="12" rx="2"/>
+              <rect x="694" y="166" width="16" height="18" rx="2"/>
+              <rect x="726" y="164" width="16" height="20" rx="2"/>
+              <rect x="758" y="166" width="16" height="18" rx="2"/>
+              <rect x="790" y="164" width="16" height="20" rx="2"/>
+            </g>
+          </g>
+          <g stroke="#E3C98C" stroke-width="4">
+            <line x1="790" y1="28" x2="790" y2="220"/>
+            <line x1="640" y1="124" x2="940" y2="124"/>
+          </g>
+          <rect x="640" y="28" width="300" height="192" rx="14" fill="none" stroke="#D3B978" stroke-width="6"/>
+          <!-- 射进来的光 -->
+          <polygon points="646,124 646,214 420,214" fill="url(#lightT)"/>
+        </g>
+
+        <!-- 飘进来的花瓣 -->
+        <g fill="#FFB8CE" opacity=".9">
+          <ellipse cx="596" cy="62" rx="9" ry="6" transform="rotate(24 596 62)"/>
+          <ellipse cx="540" cy="104" rx="8" ry="5" transform="rotate(-18 540 104)"/>
+          <ellipse cx="620" cy="128" rx="7" ry="5" transform="rotate(40 620 128)"/>
+          <ellipse cx="486" cy="58" rx="7" ry="5" transform="rotate(-30 486 58)"/>
+        </g>
+
+        <!-- 地面 -->
+        <line x1="20" y1="252" x2="980" y2="252" stroke="#E3D8C4" stroke-width="4" stroke-linecap="round"/>
+
+        <!-- 桌子 -->
+        <rect x="40" y="214" width="580" height="16" rx="7" fill="#E3C98C"/>
+        <rect x="62" y="230" width="14" height="22" rx="5" fill="#D3B978"/>
+        <rect x="596" y="230" width="14" height="22" rx="5" fill="#D3B978"/>
+
+        <!-- 信纸 -->
+        <rect x="318" y="166" width="202" height="48" rx="6" fill="#FFFDF6" stroke="#E3C98C" stroke-width="3"/>
+        <g stroke="#F0E0BE" stroke-width="3" stroke-linecap="round">
+          <line x1="336" y1="182" x2="502" y2="182"/>
+          <line x1="336" y1="194" x2="468" y2="194"/>
+          <line x1="336" y1="206" x2="488" y2="206"/>
+        </g>
+        <!-- 墨盒与笔 -->
+        <rect x="222" y="182" width="50" height="32" rx="7" fill="#EBD6A5" stroke="#C9A961" stroke-width="3"/>
+        <path d="M300 178 L352 156" stroke="#8A621A" stroke-width="7" stroke-linecap="round"/>
+        <path d="M300 178 L312 172" stroke="#C9A961" stroke-width="7" stroke-linecap="round"/>
+        <!-- 写满字的一叠稿纸 -->
+        <g>
+          <rect x="548" y="184" width="64" height="30" rx="4" fill="#FFFDF6" stroke="#E3C98C" stroke-width="2.5"/>
+          <rect x="544" y="175" width="64" height="30" rx="4" fill="#FFFDF6" stroke="#E3C98C" stroke-width="2.5"/>
+          <rect x="540" y="166" width="64" height="30" rx="4" fill="#FFFDF6" stroke="#E3C98C" stroke-width="3"/>
+          <g stroke="#F0E0BE" stroke-width="2.5" stroke-linecap="round">
+            <line x1="550" y1="177" x2="594" y2="177"/>
+            <line x1="550" y1="186" x2="582" y2="186"/>
+          </g>
+        </g>
+
+        <!-- 写信的人 -->
+        <g fill="#4A4470">
+          <circle cx="150" cy="110" r="24"/>
+          <path d="M118 142 q32 -16 64 0 l10 72 h-84 z"/>
+        </g>
+        <path d="M178 152 L318 178" stroke="#4A4470" stroke-width="9" stroke-linecap="round"/>
+        <circle cx="322" cy="180" r="8" fill="#4A4470"/>
+      </svg>
+    </div>
+
+    <div class="badges">
+      <span class="badge">📚 狱中文稿 <b>16</b> 篇 · 现存 <b>13</b> 篇</span>
+      <span class="badge">👦 建议 <b>11 岁+</b></span>
+      <span class="badge">⏱ 读完约 <b>20</b> 分钟</span>
+      <span class="badge">🧩 核心 <b>1 个比喻</b>：中国是位妈妈</span>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<!-- ============ 三句话 ============ -->
+<section id="oneline">
+  <div class="wrap">
+    <div class="title"><span class="ico">⚡</span><h2>先用三句话说完整本书</h2></div>
+    <p class="lead">如果同学问你讲什么，你可以这样回答。</p>
+    <div class="oneline">
+      <div class="card c1">
+        <h3>① 被关起来了</h3>
+        <p>1935年，一个带兵打仗的人被围住、俘虏，关进南昌的牢房。他出不去，就决定用笔写。</p>
+      </div>
+      <div class="card c2">
+        <h3>② 把祖国写成妈妈</h3>
+        <p>他不写数字也不写地图，写温度、写土地、写山水，把中国写成一位母亲——先写她多好看，再写她被欺负得多惨。</p>
+      </div>
+      <div class="card c3">
+        <h3>③ 一封没人收的信</h3>
+        <p>信写完封好，写上"寄送不知他名的朋友们均启"。三个月后他被秘密处决，那封信靠四个人传了三年才送到读者手里。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 儿童入口：三个入口 ============ -->
+<section id="entrance">
+  <div class="wrap">
+    <div class="title"><span class="ico">💡</span><h2>先记住三个入口，剩下的就好懂了</h2></div>
+    <p class="lead">这本书写于牢房，年代久远，人名和名词都多。三个具体的小场景，比任何背景介绍都管用。</p>
+    <div class="tales">
+      <div class="tale">
+        <span class="num">1</span>
+        <h3>🗺️ 他把祖国写成一个妈妈</h3>
+        <p class="story">别人写祖国，通常写数字和地图：多少公里、多少人口、多大产量。方志敏不这么写。他写温度、写土地、写山水、写力气——把中国写成一个母亲。</p>
+        <div class="ans"><span class="lb">谜底</span>全篇的核心比喻。<b>“朋友！中国是生育我们的母亲。”</b>整篇文章就是这个比喻的展开：先写母亲多好看，再写她被折磨得多惨，最后写她将来会重新变美。</div>
+      </div>
+      <div class="tale">
+        <span class="num">2</span>
+        <h3>🪥 小学生砸掉自己的东西</h3>
+        <p class="story">1918年，一个十几岁的小学生，把家里刚买的日本牙粉、洋磁脸盆、一床印着"日本制造"的席子全砸了。他知道砸完就买不起新的了。</p>
+        <div class="ans"><span class="lb">谜底</span>全书的起点。方志敏后来自己承认，少年时的爱国<b>“真有如一个青年姑娘初恋时那样的真纯入迷”</b>。他一生没有换过这个劲头。</div>
+      </div>
+      <div class="tale">
+        <span class="num">3</span>
+        <h3>🕰️ 口袋里只有一块怀表和一支钢笔</h3>
+        <p class="story">一群士兵把这个"大人物"从头搜到脚，想发一笔横财。结果：一只怀表、一支钢笔，一个铜板也没有。</p>
+        <div class="ans"><span class="lb">谜底</span>《清贫》。信里说他经手的款项<b>“总在数百万元”</b>，身上却一个铜板没有。这一篇是全书最有名的一篇，也是最容易被记住的一个细节。</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 人物 ============ -->
+<section id="people">
+  <div class="wrap">
+    <div class="title"><span class="ico">🧑‍🚀</span><h2>人物小档案</h2></div>
+    <p class="lead">先认人，再看故事，会轻松很多。每个人在这本书里只干一样活。</p>
+    <div class="people">
+      <article class="person" style="--accent:#FFE9DF">
+        <div class="phead">
+          <div class="avatar">🌾</div>
+          <div><div class="pname">方志敏</div><div class="prole">囚徒 · 作者（狱中化名"祥松"）</div></div>
+        </div>
+        <p>1899年生在江西弋阳湖塘村一个贫苦农民家。当过省苏维埃政府主席、红十军政治委员，也在南昌的牢房里写过信。他一生在做同一件事：让手里的地长出好庄稼，让人过得像个人。</p>
+        <div class="say">我爱护中国之热诚，还是如小学生时代一样的真诚无伪。</div>
+      </article>
+      <article class="person" style="--accent:#FFF6DA">
+        <div class="phead">
+          <div class="avatar">🎒</div>
+          <div><div class="pname">1918年的小学生方志敏</div><div class="prole">起点 · 另一个自己</div></div>
+        </div>
+        <p>那年他还在高小念书。开会那天，他把家里刚买的日本牙粉、脸盆、席子全砸了——他知道砸完就买不起新的了，却还是砸了。</p>
+        <div class="say">一个青年学生的爱国，真有如一个青年姑娘初恋时那样的真纯入迷。</div>
+      </article>
+      <article class="person" style="--accent:#FFE9F0">
+        <div class="phead">
+          <div class="avatar">👩</div>
+          <div><div class="pname">母亲</div><div class="prole">家人 · 一辈子没穿过新衣服</div></div>
+        </div>
+        <p>全家供他读书的钱都是借来的。1931年，婶婶带着她走了几十里山路，想找当官的儿子要点饷银，给她做条裤子、给婶婶买点食盐。</p>
+        <div class="say">（他含泪对她说：我是省苏维埃主席，可当的是穷人的主席。）</div>
+      </article>
+      <article class="person" style="--accent:#EFEBFF">
+        <div class="phead">
+          <div class="avatar">💐</div>
+          <div><div class="pname">缪敏</div><div class="prole">妻子 · 那块被退回的布</div></div>
+        </div>
+        <p>1931年，朋友送来一块墨绿色平绒布做见面礼。她想买下，丈夫听说后立刻变色："花钱买也是变相受贿！"策马追上送礼的人，把布原物奉还。</p>
+        <div class="say">谁让你是我方志敏的妻子呢？</div>
+      </article>
+      <article class="person" style="--accent:#FFF0DE">
+        <div class="phead">
+          <div class="avatar">⚠️</div>
+          <div><div class="pname">孔荷宠</div><div class="prole">对照 · 另一个路口的另一个人</div></div>
+        </div>
+        <p>红军高级指挥员，后来叛变，被敌人重用。当法官问起他时，方志敏说自己从没听过这个名字，答了一句"他是个无耻的东西"。</p>
+        <div class="say">（他没有留下什么话。他留下的是一顶"少将参议"的帽子，和每月五百元的薪金。）</div>
+      </article>
+      <article class="person" style="--accent:#E2FAF5">
+        <div class="phead">
+          <div class="avatar">🤝</div>
+          <div><div class="pname">胡逸民</div><div class="prole">狱中结识的人 · 传稿人之一</div></div>
+        </div>
+        <p>原来管着国民党的中央监狱，狱中成了方志敏的邻居。听见那句"敌人只能砍下我们的头颅"，他脱口说："好样的，不是软骨头！"后来他把床下藏的手稿带了出去。</p>
+        <div class="say">我感到方志敏信仰坚定，胸怀广阔，是一个非凡的人才。</div>
+      </article>
+      <article class="person" style="--accent:#EFEBFF">
+        <div class="phead">
+          <div class="avatar">📨</div>
+          <div><div class="pname">程全昭</div><div class="prole">传信人 · 19岁的女教师</div></div>
+        </div>
+        <p>在杭州当小学教员。她收下转交的三封写给宋庆龄、鲁迅和李公朴的信和一个纸包，请了假赶到南昌，再设法送到上海。方志敏给她起过一个化名：李贞，意思是"力争"。</p>
+        <div class="say">（她那时候只有19岁，做的这件事要掉脑袋。）</div>
+      </article>
+      <article class="person" style="--accent:#FFF6DA">
+        <div class="phead">
+          <div class="avatar">✍️</div>
+          <div><div class="pname">鲁迅</div><div class="prole">回过信 · 但没收到手稿</div></div>
+        </div>
+        <p>他收到过方志敏从狱中寄出的信，回信建议：营救会加速行刑，不如趁敌人想软化他的这段时间，在狱中赶紧为后代写些东西。但流传很广的"手稿经鲁迅转交党组织"一说，已被档案考证否定。</p>
+        <div class="say">如果发动一个营救运动，那只有加速方志敏同志的死刑执行期，因此应该利用蒋介石企图软化方志敏同志的暂短时期，在狱中赶快为党、为中国后代人写下一些珍贵的遗言。</div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 主图 ============ -->
+<section id="map">
+  <div class="wrap">
+    <div class="title"><span class="ico">🕸️</span><h2>两张图：比喻怎么展开，手稿怎么传出去</h2></div>
+    <p class="lead">第一张是他写文章的办法，第二张是他的稿子怎么从牢房跑到读者手里。两张图看懂，这本书就通了。</p>
+
+    <div class="graph">
+      <svg viewBox="0 0 620 380" role="img" aria-label="左边一栏是母亲本来的样子：体温不高不低、土地广大、山水处处是风景、造过长城和运河；右边一栏是她现在的样子：穷得连香皂也买不起、五个恶魔围着她、被砍掉一条手臂、还在流血；中间一个箭头写几十年间，底部一行字说他相信中国一定有个可赞美的光明前途">
+        <rect x="10" y="46" width="250" height="270" rx="22" fill="#E2FAF5" stroke="#C9F1E8" stroke-width="3"/>
+        <text x="135" y="82" text-anchor="middle" font-size="23" font-weight="800" fill="#1C6B5C">母亲本来的样子</text>
+        <g>
+          <rect x="28" y="100" width="214" height="38" rx="12" fill="#FFFFFF" stroke="#C9F1E8" stroke-width="2"/>
+          <text x="135" y="126" text-anchor="middle" font-size="18" fill="#4C9487">体温不高不低</text>
+          <rect x="28" y="146" width="214" height="38" rx="12" fill="#FFFFFF" stroke="#C9F1E8" stroke-width="2"/>
+          <text x="135" y="172" text-anchor="middle" font-size="18" fill="#4C9487">土地广大，宽肩厚背</text>
+          <rect x="28" y="192" width="214" height="38" rx="12" fill="#FFFFFF" stroke="#C9F1E8" stroke-width="2"/>
+          <text x="135" y="218" text-anchor="middle" font-size="18" fill="#4C9487">山水处处都是风景</text>
+          <rect x="28" y="238" width="214" height="38" rx="12" fill="#FFFFFF" stroke="#C9F1E8" stroke-width="2"/>
+          <text x="135" y="264" text-anchor="middle" font-size="18" fill="#4C9487">她造过长城和运河</text>
+        </g>
+        <text x="135" y="302" text-anchor="middle" font-size="18" fill="#4C9487">她本来是这样</text>
+
+        <rect x="370" y="46" width="250" height="270" rx="22" fill="#FFF0DE" stroke="#FFE0BE" stroke-width="3"/>
+        <text x="495" y="82" text-anchor="middle" font-size="23" font-weight="800" fill="#B26A12">母亲现在的样子</text>
+        <g>
+          <rect x="388" y="100" width="214" height="38" rx="12" fill="#FFFFFF" stroke="#F0D9BE" stroke-width="2"/>
+          <text x="495" y="126" text-anchor="middle" font-size="18" fill="#8A7B66">穷得连一块香皂也买不起</text>
+          <rect x="388" y="146" width="214" height="38" rx="12" fill="#FFFFFF" stroke="#F0D9BE" stroke-width="2"/>
+          <text x="495" y="172" text-anchor="middle" font-size="18" fill="#8A7B66">五个恶魔围着她</text>
+          <rect x="388" y="192" width="214" height="38" rx="12" fill="#FFFFFF" stroke="#F0D9BE" stroke-width="2"/>
+          <text x="495" y="218" text-anchor="middle" font-size="18" fill="#8A7B66">他们砍下了她一条手臂</text>
+          <rect x="388" y="238" width="214" height="38" rx="12" fill="#FFFFFF" stroke="#F0D9BE" stroke-width="2"/>
+          <text x="495" y="264" text-anchor="middle" font-size="18" fill="#8A7B66">她还在流血</text>
+        </g>
+        <text x="495" y="302" text-anchor="middle" font-size="18" fill="#8A7B66">所以要去救她</text>
+
+        <line x1="272" y1="180" x2="352" y2="180" stroke="#E0623F" stroke-width="6" stroke-linecap="round"/>
+        <polygon points="352,168 352,192 368,180" fill="#E0623F"/>
+        <text x="315" y="160" text-anchor="middle" font-size="17" fill="#A8402A">几十年间</text>
+
+        <text x="310" y="352" text-anchor="middle" font-size="20" font-weight="800" fill="#A8402A">他相信：中国一定有个可赞美的光明前途</text>
+      </svg>
+      <div class="cap">图 1 · 全篇就是一个比喻的放大：先把妈妈捧到最高，再让人看见她身上的伤口</div>
+    </div>
+
+    <div class="subhead"><span class="dot"></span>再看第二张：那些稿子是怎么跑出去的</div>
+
+    <div class="graph">
+      <svg viewBox="0 0 640 430" role="img" aria-label="下方的方框是狱中的方志敏和13万字手稿，中间四个方框是胡逸民夫妇、高易鹏、程全昭、胡子婴四个人，上方一个方框是手稿传到了上海；线把狱中连到四个人，再由四个人汇到上海">
+        <g stroke="#F0B49A" stroke-width="3" fill="none" stroke-dasharray="7 8" stroke-linecap="round">
+          <line x1="80" y1="180" x2="270" y2="110"/>
+          <line x1="240" y1="180" x2="300" y2="110"/>
+          <line x1="400" y1="180" x2="340" y2="110"/>
+          <line x1="560" y1="180" x2="370" y2="110"/>
+        </g>
+        <g stroke="#E0623F" stroke-width="3" fill="none" stroke-linecap="round">
+          <line x1="320" y1="330" x2="80" y2="250"/>
+          <line x1="320" y1="330" x2="240" y2="250"/>
+          <line x1="320" y1="330" x2="400" y2="250"/>
+          <line x1="320" y1="330" x2="560" y2="250"/>
+        </g>
+
+        <rect x="235" y="40" width="170" height="70" rx="16" fill="#E2FAF5" stroke="#C9F1E8" stroke-width="3"/>
+        <text x="320" y="70" text-anchor="middle" font-size="19" font-weight="800" fill="#1C6B5C">手稿传到了上海</text>
+        <text x="320" y="95" text-anchor="middle" font-size="17" fill="#4C9487">1936年见报</text>
+
+        <g>
+          <rect x="10" y="180" width="140" height="70" rx="16" fill="#FFFFFF" stroke="#F0D9BE" stroke-width="3"/>
+          <text x="80" y="211" text-anchor="middle" font-size="19" font-weight="800" fill="#A8402A">胡逸民夫妇</text>
+          <text x="80" y="236" text-anchor="middle" font-size="17" fill="#8A7B66">狱中旧相识</text>
+          <rect x="170" y="180" width="140" height="70" rx="16" fill="#FFFFFF" stroke="#F0D9BE" stroke-width="3"/>
+          <text x="240" y="211" text-anchor="middle" font-size="19" font-weight="800" fill="#A8402A">高易鹏</text>
+          <text x="240" y="236" text-anchor="middle" font-size="17" fill="#8A7B66">被感化的看守</text>
+          <rect x="330" y="180" width="140" height="70" rx="16" fill="#FFFFFF" stroke="#F0D9BE" stroke-width="3"/>
+          <text x="400" y="211" text-anchor="middle" font-size="19" font-weight="800" fill="#A8402A">程全昭</text>
+          <text x="400" y="236" text-anchor="middle" font-size="17" fill="#8A7B66">19岁的女教师</text>
+          <rect x="490" y="180" width="140" height="70" rx="16" fill="#FFFFFF" stroke="#F0D9BE" stroke-width="3"/>
+          <text x="560" y="211" text-anchor="middle" font-size="19" font-weight="800" fill="#A8402A">胡子婴</text>
+          <text x="560" y="236" text-anchor="middle" font-size="17" fill="#8A7B66">接力传递的人</text>
+        </g>
+
+        <rect x="240" y="330" width="160" height="76" rx="18" fill="#FFE9DF" stroke="#F7C9B5" stroke-width="3"/>
+        <text x="320" y="362" text-anchor="middle" font-size="21" font-weight="800" fill="#A8402A">狱中的方志敏</text>
+        <text x="320" y="389" text-anchor="middle" font-size="17" fill="#B06755">13万字手稿</text>
+      </svg>
+      <div class="cap">图 2 · 一封没人收的信，靠四条路、三年时间，绕过了整座监狱</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 故事幕 ============ -->
+<section id="acts">
+  <div class="wrap">
+    <div class="title"><span class="ico">🎬</span><h2>故事六幕：他的一生</h2></div>
+    <p class="lead">按时间顺下来的。读完这六幕，你再去看那封信，每个字都会落到具体的人身上。</p>
+    <div class="acts">
+      <div class="act">
+        <div class="actbody">
+          <div class="acthead"><span class="actno">第一幕</span><h3>湖塘村：一个借书钱压着的人家</h3></div>
+          <div class="chips"><span class="chip">🕐 1899—1918</span><span class="chip">📍 江西弋阳湖塘村</span><span class="chip">😰 穷，但心里有光</span></div>
+          <ul>
+            <li>出生在一个贫苦农民家。全家供他读书的<b>每一块钱都是借的</b>。</li>
+            <li>他后来在自传里写："我生活着，我受着压迫和耻辱地生活着；我长大起来了；我逐渐不安于这黑暗的时日；我渴望着光明。"</li>
+            <li>聪慧好学，靠借来的书钱念完了高小。</li>
+            <li>1918年的爱国运动波及到学校，他第一次听说"帝国主义"这四个字——那一年他<b>十七岁</b>。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="act">
+        <div class="actbody">
+          <div class="acthead"><span class="actno">第二幕</span><h3>南昌与上海：第一次看清这个国家的伤</h3></div>
+          <div class="chips"><span class="chip">🕐 1919—1922</span><span class="chip">📍 南昌 → 上海</span><span class="chip">😰 屈辱</span></div>
+          <ul>
+            <li>1919年夏以优异成绩考入江西省立南昌甲种工业学校，被选为南昌学联负责人之一。</li>
+            <li>在省城看见洋人邮差开道；教会学校里西人教员月薪几百元，中国教员只有几十元。</li>
+            <li>1922年到上海，想找份半工半读的活。找不到工作、肺病发作、住"鸽子笼"；公园门口那块<b>"华人与狗不准进园"</b>的牌子，让他全身烧热。</li>
+            <li>那一年他加入了社会主义青年团。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="act">
+        <div class="actbody">
+          <div class="acthead"><span class="actno">第三幕</span><h3>一个农民的儿子，选了另一条路</h3></div>
+          <div class="chips"><span class="chip">🕐 1924—1927</span><span class="chip">📍 南昌 → 武汉 → 弋阳</span><span class="chip">😰 决断</span></div>
+          <ul>
+            <li>1924年3月在南昌入党。他说："从此，我的一切，直到我的生命都交给党去了！"</li>
+            <li>1925年冬被党组织派回家乡开展农民运动；1926年4月去广州参加第二次农民代表大会，<b>第一次见到毛泽东和彭湃</b>。</li>
+            <li>1927年3月到武汉，当选中华全国农民协会临时委员会执行委员。</li>
+            <li>大革命失败后，他化装成贫苦农民<b>从吉安步行走回弋阳</b>，传达"八七会议"精神，组织农民武装。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="act">
+        <div class="actbody">
+          <div class="acthead"><span class="actno">第四幕</span><h3>在山沟里建一个根据地</h3></div>
+          <div class="chips"><span class="chip">🕐 1928—1933</span><span class="chip">📍 赣东北、闽浙赣</span><span class="chip">😰 苦干</span></div>
+          <ul>
+            <li>1928年1月与邵式平、黄道等领导弋阳、横峰起义，<b>创建赣东北革命根据地</b>，组建中国工农红军第10军。</li>
+            <li>先后任赣东北省、闽浙赣省苏维埃政府主席，红10军、红11军政治委员，中共闽浙赣省委书记。</li>
+            <li>1930年起当选中华苏维埃共和国中央执行委员，1934年1月在六届五中全会上补选为中央委员。</li>
+            <li>他把马克思主义和中国农村的实际结合，创造了一整套建党、建军和建政权的办法，被毛泽东称为<b>"方志敏式"的根据地</b>，被誉为"苏维埃模范省"。</li>
+            <li>一边打仗一边办学校、开生产、搞建设——在这个山沟里，他把"自己人管自己的地方"真的做出来了。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="act">
+        <div class="actbody">
+          <div class="acthead"><span class="actno">第五幕</span><h3>北上，和那一次回头</h3></div>
+          <div class="chips"><span class="chip">🕐 1934.11—1935.1.29</span><span class="chip">📍 赣东北 → 皖南 → 怀玉山</span><span class="chip">😰 血战</span></div>
+          <ul>
+            <li>1934年11月底率红10军团北上抗日。皖南遭重兵围追堵截，艰苦转战两个多月，被<b>七倍于己</b>的敌军围困在怀玉山区。</li>
+            <li>1935年1月16日，他命令粟裕率八百名指战员率先头部队突围，<b>自己带着十几名警卫留下等待大部队</b>。</li>
+            <li>红军血战八天八夜，弹尽粮绝，一千多人阵亡。1月29日晨，他被俘。</li>
+            <li>当晚，他在玉山县陇首村写下245字的<b>《自述》</b>，其中有一句："我愿意牺牲一切，贡献于苏维埃和革命。"</li>
+            <li>第二天被竹轿抬到玉山县城，与军团长刘畴西、师长王如痴关在一起。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="act">
+        <div class="actbody">
+          <div class="acthead"><span class="actno">第六幕</span><h3>一百多天，和一封寄不出去的信</h3></div>
+          <div class="chips"><span class="chip">🕐 1935年2月—8月6日</span><span class="chip">📍 南昌军法处看守所</span><span class="chip">😰 清醒到最后</span></div>
+          <ul>
+            <li>2月1日上饶、2月6日南昌豫章公园，他两次被押到"庆祝生擒方志敏大会"的台上示众。国民党人的口号是<b>"庆祝"</b>。</li>
+            <li>顾祝同亲自来劝降：先搬出妻子孩子攻心，再许以高官厚禄。他的回答是："我不爱爵位也不爱金钱。""朝三暮四，没有气节的人，我是不能做的。"</li>
+            <li>2月下旬被移进"优待号"单人牢房——条件更好，是为了让他投降。他把这里当成书房：白天写稿、应付说客和记者，晚上写真正要留给后人的东西。</li>
+            <li>从3月到6月，写成<b>16篇文稿、约13万字</b>：《我从事革命斗争的略述》《可爱的中国》《死！》《清贫》《狱中纪实》《给党中央的信》……</li>
+            <li>手稿分四批、四条路传出牢房。</li>
+            <li>8月6日黎明前，南昌下沙窝。他36岁。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 章节地图 ============ -->
+<section id="chapters">
+  <div class="wrap">
+    <div class="title"><span class="ico">🗺️</span><h2>章节地图：15 个台阶</h2></div>
+    <p class="lead">点开每一段，看"发生了什么"和"为什么重要"。前四段是最抓人的，想快速读完就先看它们。</p>
+    <div class="beats">
+      <details class="beat">
+        <summary><span class="bno">01</span>一间囚室：四壁裱着白纸<span class="arw">▾</span></summary>
+        <div class="binner">
+          <p><span class="key">发生什么</span>1935年5月2日，方志敏在南昌军法处看守所的"优待号"里动笔。他先写这间屋子：四壁用白纸裱过，纸旧了发黄，几处漏雨起了大块黑斑；但有两道玻璃窗，光线和空气都还不算坏。屋里有黑漆书桌、铁床、竹椅、几本厚书，还有一只未漆的白木箱，箱里藏着马桶。</p>
+          <p><span class="key q">为什么重要</span>他没有写自己多苦，而是先让读者相信——这不是刑房，是一间书房。接下来的话，从这间"书房"里说出来，分量就完全不一样了。</p>
+        </div>
+      </details>
+      <details class="beat">
+        <summary><span class="bno">02</span>一封寄不出去的信，和十斤重的铁镣<span class="arw">▾</span></summary>
+        <div class="binner">
+          <p><span class="key">发生什么</span>他写给"亲爱的朋友们"：被俘以后，被绳子捆绑、钉上粗重的脚镣、无数次拍照、装甲车押解、几次群众大会"活的示众"，像放电影一样一幕幕过去。他不愿再回忆这些，说"回忆只能增加我不堪的羞愧和苦恼"，所以要谈另一件事：怎么爱护中国、拯救中国。信写完从头到尾改了一遍，折好装进大信封，信封上写"寄送不知其名的朋友们均启"，然后放进抽屉。</p>
+          <p><span class="key q">为什么重要</span>一个人明知道这封信寄不出去，还是把它写完整、封好、写上地址。这封信真正的读者，是很多年以后才读到它的人。</p>
+        </div>
+      </details>
+      <details class="beat">
+        <summary><span class="bno">03</span>两次"庆祝生擒"的示众<span class="arw">▾</span></summary>
+        <div class="binner">
+          <p><span class="key">发生什么</span>看守所"优待"他们：一天三顿饭、开水随便喝，还给几十元零用，但每人要戴一副十斤重的铁镣。2月1日在上饶、2月6日在南昌豫章公园，他被押在台上"庆祝生擒"。一位美国记者记下现场：没有一个人欢呼，大家沉默，这种沉默让当局感到害怕。</p>
+          <p><span class="key q">为什么重要</span>铁镣压脚这件事，方志敏自己说了一句玩笑话："这恐怕是特别优待吧。"越是这样写，读者越能感觉到他心里那份重量。</p>
+        </div>
+      </details>
+      <details class="beat">
+        <summary><span class="bno">04</span>1918年：小学生砸掉自己的东西<span class="arw">▾</span></summary>
+        <div class="binner">
+          <p><span class="key">发生什么</span>还在高小读书时，1918年的爱国运动传到学校。一个年轻教师在讲台上一条一条念"二十一条"，念到脸色涨红、脖子胀大、满头汗珠。学生们烧掉家里的日货：玻璃瓶装的日本牙粉、洋磁脸盆、一床印着"日本制造"的东洋席子。他自己也砸了刚买的牙刷、牙粉、脸盆和席子，明知道以后没钱再买。</p>
+          <p><span class="key q">为什么重要</span>这是全书的起点。一个穷学生，把刚买到手的东西全砸了，只因为上面写着外国字。方志敏后来自己写道：一个青年学生的爱国，"真有如一个青年姑娘初恋时那样的真纯入迷"。</p>
+        </div>
+      </details>
+      <details class="beat">
+        <summary><span class="bno">05</span>省城街头的洋人邮差<span class="arw">▾</span></summary>
+        <div class="binner">
+          <p><span class="key">发生什么</span>在南昌读书时，他看见四个绿衣邮差替一个洋人开道：最前面的人举着写有"邮政管理局长"红字的扁灯笼，一路吆喝"站开！站开！"，后面跟着轿子、洋人和一支大雪茄。他脱口而出："啊！好威风呀！"——他接着自问：邮政并不是什么深奥巧妙的事，中国的邮政为什么要给外人管理？</p>
+          <p><span class="key q">为什么重要</span>他不是后来才懂道理的。少年时他就开始问"为什么"——这个问句，正是他后来一生在做的事。</p>
+        </div>
+      </details>
+      <details class="beat">
+        <summary><span class="bno">06</span>教会学校里两份差十倍的薪水<span class="arw">▾</span></summary>
+        <div class="binner">
+          <p><span class="key">发生什么</span>教会学校的西人教员月薪二三百元，中国教员只有几十元，教国文的更可怜，只有二十多元。他写道："朋友，基督国里，就是如此平等法吗？"</p>
+          <p><span class="key q">为什么重要</span>一个数字比一千句口号更有力量。少年方志敏的愤怒不是听来的，是自己算出来的。</p>
+        </div>
+      </details>
+      <details class="beat">
+        <summary><span class="bno">07</span>公园门口的那块牌子<span class="arw">▾</span></summary>
+        <div class="binner">
+          <p><span class="key">发生什么</span>在上海，他去法国公园散心，门口挂着一块刺目的牌子："华人与狗不准进园"。这几个字让他全身一阵烧热、脸上都烧红了——"这是我感觉着从来没有受过的耻辱"。后来听说有爱国文学家著文攻击，那块牌子被取去了；但那些"以主子自居的混蛋的洋人，以畜生看待华人"的观念，并没有变。</p>
+          <p><span class="key q">为什么重要</span>他分得很清：牌子可以拆掉，看人的眼神拆不掉。真正的屈辱不在墙上那行字，在心里默认了它。</p>
+        </div>
+      </details>
+      <details class="beat">
+        <summary><span class="bno">08</span>轮船上的屈辱，和那点喘息的艰难<span class="arw">▾</span></summary>
+        <div class="binner">
+          <p><span class="key">发生什么</span>在上海混不出名堂，他回江西。买的是统舱票——又挤又闷、汗臭蒸热的统舱。他还患着很厉害的肺病，躺在铺位上头直发昏。他写道：在上海"最好是埋头躲在鸽子笼里不出去"。</p>
+          <p><span class="key q">为什么重要</span>他把最难堪的日子写得很平静。真正让人难受的不是惨，而是当事人已经习惯了惨。</p>
+        </div>
+      </details>
+      <details class="beat">
+        <summary><span class="bno">09</span>母亲穷得连一块香皂都买不起<span class="arw">▾</span></summary>
+        <div class="binner">
+          <p><span class="key">发生什么</span>他笔下"可爱的母亲"的样子：体温不高不低，正适宜孩子偎依；土地广大，像一个身体魁大、胸宽背阔的妇人；长江、大山、湖泊都是她身上健美的肉纹和肉窝；风景美得数不完。可是这个母亲"受着人家的压榨和剥削，弄成贫穷已极；不但不能买一件新的好看的衣服，把你自己装饰起来……甚至不能买块香皂将你全身洗擦洗擦"。她"一个天生的丽人，现在却变成叫化的婆子"。</p>
+          <p><span class="key q">为什么重要</span>全篇最美和最惨的两段，用的是同一个比喻。这就是这本书的写法——先把母亲捧到最高，再让人看见她身上有多少伤口。</p>
+        </div>
+      </details>
+      <details class="beat">
+        <summary><span class="bno">10</span>五个恶魔围着母亲<span class="arw">▾</span></summary>
+        <div class="binner">
+          <p><span class="key">发生什么</span>他把围困母亲的敌人写成五个恶魔：一个戴着粉白的假面具，拿一支锐利的金管子插进母亲心口吸她的血；一个矮矮的，举起屠刀砍下母亲的左臂，连耳朵到胸膛都砍了下来；还有些人帮着恶魔，把砍下来的肉双手捧进恶魔嘴里，还拍拍它的喉咙好让它快吞下去。他喊道："兄弟们，救救母亲呀！母亲快要死去了！"</p>
+          <p><span class="key q">为什么重要</span>这是全篇情绪最烈的地方。愤怒是真实的，但更值得注意的是他在喊谁——他喊的是"兄弟们"，是读者，是所有还没醒过来的人。</p>
+        </div>
+      </details>
+      <details class="beat">
+        <summary><span class="bno">11</span>长城和运河：母亲手里的创造力<span class="arw">▾</span></summary>
+        <div class="binner">
+          <p><span class="key">发生什么</span>他说中国一定有个可赞美的光明前途。理由是：中国民族在很早以前就造起了万里长城、开凿了几千里的运河，"这就证明中国民族伟大无比的创造力"。中国在战斗之中一旦斩去了帝国主义的锁链、肃清了自己阵线里的汉奸卖国贼、得到自由与解放，这种创造力就会无限地发挥出来。</p>
+          <p><span class="key q">为什么重要</span>他给的不是空头许诺，是证据。乐观在这里不是天生的乐观，是有理由的乐观。</p>
+        </div>
+      </details>
+      <details class="beat">
+        <summary><span class="bno">12</span>欢歌将代替悲叹：一串排比<span class="arw">▾</span></summary>
+        <div class="binner">
+          <p><span class="key">发生什么</span>他一笔一笔写未来的中国：欢歌将代替了悲叹，笑脸将代替了哭脸，富裕将代替了贫穷，康健将代替了疾病，智慧将代替了愚昧，友爱将代替了仇恨，生之快乐将代替了死之忧伤，明媚的花园将代替了暗淡的荒地。到那时，我们民族就可以无愧色地立在人类的面前，而生育我们的母亲也会最美丽地装饰起来，"与世界上各位母亲平等的携手了"。他说：这么光荣的一天，决不在辽远的将来，而在很近的将来。</p>
+          <p><span class="key q">为什么重要</span>这一串排比是整篇文章的骨头。他用最整齐的句式，把最苦的日子和最好的日子摆在一起，形成一股往前推的劲。</p>
+        </div>
+      </details>
+      <details class="beat">
+        <summary><span class="bno">13</span>一朵会长在血地上的花<span class="arw">▾</span></summary>
+        <div class="binner">
+          <p><span class="key">发生什么</span>写完前面这些，他笔锋一转，说自己现在是一个"待决之囚"，已经没有机会为民族尽力了："假如我还能生存，那我生存一天就要为中国呼喊一天；假如我不能生存——死了，我流血的地方，或者我瘗骨的地方，或许会长出一朵可爱的花来，这朵花你们就看作是我的精诚的寄托吧！"他还说，那朵花在微风里上下点头，就是向爱国志士敬礼；左右摇摆，就是他替战士们唱着歌鼓劲。最后他写："不要悲观，不要畏馁，要奋斗！要持久的艰苦的奋斗！"</p>
+          <p><span class="key q">为什么重要</span>这是全篇的最后一层。他没有说自己不怕死，他把死改写成了一朵花、一封信、一份托付。</p>
+        </div>
+      </details>
+      <details class="beat">
+        <summary><span class="bno">14</span>《清贫》：一块怀表和一支钢笔<span class="arw">▾</span></summary>
+        <div class="binner">
+          <p><span class="key">发生什么</span>5月25日写成《死！》，第二天又写成《清贫》。他写道："我从事革命斗争，已经十余年了。在这长期的奋斗中，我一向是过着朴素的生活，从没有奢侈过。经手的款项，总在数百万元，但为革命而筹集的金钱，是一点一滴地用之于革命事业。"被俘那天，两个国民党士兵想从他身上搜出一千或八百大洋，从袄领捏到袜底，结果除了一只怀表和一支自来水笔，一个铜板都没有搜出。他写道："清贫，洁白朴素的生活，正是我们革命者能够战胜许多困难的地方！"</p>
+          <p><span class="key q">为什么重要</span>这是全书最好记的一个细节。一群搜身的人以为能发一笔横财，结果什么也没有。这比任何自夸都可信。</p>
+        </div>
+      </details>
+      <details class="beat">
+        <summary><span class="bno">15</span>《死！》与手稿"越狱"<span class="arw">▾</span></summary>
+        <div class="binner">
+          <p><span class="key">发生什么</span>《死！》记录了他和主审法官的对话：法官打亲情牌、以死相逼都不管用，后来问"你晓得孔荷宠吗"——孔荷宠是红军高级指挥员，后来叛变、做了少将，每月五百元薪金。方志敏答："听到他的名字，没有见过面，他是个无耻的东西！""我不能跟他一样。我不爱爵位也不爱金钱。"另一边，他把手稿分四批传出去：托给狱中旧相识胡逸民夫妇、托给被感化的看守高易鹏、请19岁的女教师程全昭送到上海，再由胡子婴接力交给党组织。1936年1月29日，法国《救国时报》全文刊出了其中的两篇，这是这些手稿第一次公开发表。</p>
+          <p><span class="key q">为什么重要</span>同一个路口，两条路。孔荷宠活得久一些，却背了一辈子；方志敏36岁就走了，留下了13万字。而且有件常被搞混的事：流传很广的"手稿经鲁迅转交党组织"，已被档案考证否定——文稿并没有送到鲁迅手中。</p>
+        </div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 小百科 ============ -->
+<section id="world">
+  <div class="wrap">
+    <div class="title"><span class="ico">🪐</span><h2>8 个关键词，看懂这本书</h2></div>
+    <p class="lead">这几个概念看懂了，这本书就懂了一大半。每张卡最后都有一句你生活里的比方。</p>
+    <div class="wiki">
+      <div class="card" style="background:var(--gold-soft);border-color:#F7C9B5;">
+        <h3>🏛️ 苏维埃</h3>
+        <p>革命根据地自己建立的政权，自己定规矩、自己选人管事。</p>
+        <div class="tip">💡 像学校里的学生自治会：规矩自己定，事务自己管。</div>
+      </div>
+      <div class="card" style="background:var(--teal-soft);border-color:#C9F1E8;">
+        <h3>⛰️ 革命根据地</h3>
+        <p>敌人暂时管不到、由自己人管理的一块地方。方志敏的赣东北苏区就是靠山沟地形撑下来的。</p>
+        <div class="tip">💡 像班级里你们自己划出来、只听自己人规矩的那块地盘。</div>
+      </div>
+      <div class="card" style="background:var(--purple-soft);border-color:#DED5FF;">
+        <h3>❄️ 白色恐怖</h3>
+        <p>统治者用暴力压人的那种时候：报纸上不敢写，人不敢说话。</p>
+        <div class="tip">💡 像教室门口站着纠察，谁一喊话就被记名字。</div>
+      </div>
+      <div class="card" style="background:var(--orange-soft);border-color:#FFE0BE;">
+        <h3>🎪 示众</h3>
+        <p>把抓到的人绑在高台上，让群众来看。方志敏在1935年2月经历过两次。</p>
+        <div class="tip">💡 像把犯错的同学拉到讲台前罚站给全班看。</div>
+      </div>
+      <div class="card" style="background:var(--pink-soft);border-color:#FFC5D6;">
+        <h3>⭐ 优待号</h3>
+        <p>监狱里给"重要犯人"住的好房间——待遇更好，是为了让对方投降。</p>
+        <div class="tip">💡 像老师把你单独叫进办公室"谈谈"，先给颗糖。</div>
+      </div>
+      <div class="card" style="background:var(--yellow-soft);border-color:#F3DFA4;">
+        <h3>⚖️ 军法处</h3>
+        <p>当时的军事法庭，管抓人、审人、判人的地方。方志敏被关的看守所就归它管。</p>
+        <div class="tip">💡 像学校里的"纪律处"。</div>
+      </div>
+      <div class="card" style="background:var(--purple-soft);border-color:#DED5FF;">
+        <h3>🕸️ 秘密交通线</h3>
+        <p>危险的时候秘密送信的渠道，全靠事先约好的暗号和路线。方志敏的手稿就是靠它传出去的。</p>
+        <div class="tip">💡 像传纸条时约好的暗号和座位。</div>
+      </div>
+      <div class="card" style="background:var(--gold-soft);border-color:#F7C9B5;">
+        <h3>🕯️ 就义</h3>
+        <p>这一代人把"为信念舍弃生命"叫作就义，是一个庄重的说法。</p>
+        <div class="tip">💡 像明知会摔伤，还是决定跑完全程的运动员。</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 对比表 ============ -->
+<section id="compare">
+  <div class="wrap">
+    <div class="title"><span class="ico">📊</span><h2>同一个路口，两条路</h2></div>
+    <p class="lead">方志敏和孔荷宠本来走在同一条路上。这张表帮你看清，是什么让他们分开了。</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>对比项</th><th>方志敏</th><th>孔荷宠</th></tr></thead>
+        <tbody>
+          <tr><td>曾经的职务</td><td>赣东北省、闽浙赣省苏维埃政府主席，红10军政治委员，红10军团军政委员会主席</td><td>红军高级指挥员</td></tr>
+          <tr><td>被抓以后</td><td>在看守所里写16篇文稿、约13万字，还想尽办法把稿子送出去</td><td>投降，接受敌人给的官职</td></tr>
+          <tr><td>面对劝降</td><td>"我不爱爵位也不爱金钱。"</td><td>做了少将参议，每月五百元薪金</td></tr>
+          <tr><td>留下了什么</td><td>13万字手稿，被后人称为"爱国主义的千古绝唱"</td><td>一顶帽子和一叠钞票</td></tr>
+          <tr><td>结局</td><td>1935年8月6日在南昌下沙窝就义，年36岁</td><td>活得久一些，却背了一辈子</td></tr>
+          <tr><td>方志敏的评语</td><td colspan="2">"听到他的名字，没有见过面，他是个无耻的东西！"——方志敏在《死！》里记下了法官问话时自己的回答。</td></tr>
+          <tr><td>结论</td><td colspan="2">两条路摆在同一个人面前。差别不在于哪条路好走，在于你想成为什么样的人。</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 金句 ============ -->
+<section id="quotes">
+  <div class="wrap">
+    <div class="quotes">
+      <div class="title"><span class="ico">✨</span><h2>5 句值得抄在本子上的话</h2></div>
+      <div class="qitem">
+        <p>“朋友！中国是生育我们的母亲。你们觉得这位母亲可爱吗？”</p>
+        <span>—— 《可爱的中国》开头第一句</span>
+      </div>
+      <div class="qitem">
+        <p>“欢歌将代替了悲叹，笑脸将代替了哭脸，富裕将代替了贫穷，康健将代替了疾病，智慧将代替了愚昧，友爱将代替了仇恨……明媚的花园，将代替了暗淡的荒地！”</p>
+        <span>—— 《可爱的中国》，他笔下未来的中国</span>
+      </div>
+      <div class="qitem">
+        <p>“假如我还能生存，那我生存一天就要为中国呼喊一天；假如我不能生存——死了，我流血的地方，或者我瘗骨的地方，或许会长出一朵可爱的花来，这朵花你们就看作是我的精诚的寄托吧！”</p>
+        <span>—— 《可爱的中国》最后一层</span>
+      </div>
+      <div class="qitem">
+        <p>“清贫，洁白朴素的生活，正是我们革命者能够战胜许多困难的地方！”</p>
+        <span>—— 《清贫》</span>
+      </div>
+      <div class="qitem">
+        <p>“敌人只能砍下我们的头颅，决不能动摇我们的信仰！因为我们信仰的主义，乃是宇宙的真理！”</p>
+        <span>—— 《死！——共产主义的殉道者的记述》</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 想一想 ============ -->
+<section id="think">
+  <div class="wrap">
+    <div class="title"><span class="ico">💭</span><h2>读完可以聊一聊</h2></div>
+    <p class="lead">这本书没有标准答案，只有很多值得争一争的问题。</p>
+    <div class="think">
+      <div class="qitem2"><div class="qnum">1</div><p>方志敏把祖国写成一个被欺负的妈妈。有人觉得他太激动，也有人说比喻就是比喻。<b>你觉得这样写中国，是好还是不好？</b></p></div>
+      <div class="qitem2"><div class="qnum">2</div><p>他明知道自己活不了多久，还是决定"用文字来作一次为垂危的中国的呼喊"。<b>如果一件事你明知道危险，还要不要做？</b></p></div>
+      <div class="qitem2"><div class="qnum">3</div><p>他把最疼的往事写进信里，署上假名字，还请人冒着掉脑袋的风险送出去。<b>什么样的信，值得一个人冒这么大风险？</b></p></div>
+      <div class="qitem2"><div class="qnum">4</div><p>《清贫》里，一群搜身的士兵什么也没搜到。<b>如果一个最有名的"官"身上只有一块怀表，这说明了什么？</b></p></div>
+      <div class="qitem2"><div class="qnum">5</div><p>孔荷宠和方志敏本来是同一条路上的人。<b>如果你站在那个路口，你会往哪边走？为什么？</b></p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 小词典 ============ -->
+<section id="words">
+  <div class="wrap">
+    <div class="title"><span class="ico">🔤</span><h2>读这本书会遇到的小词</h2></div>
+    <p class="lead">遇到不认识的名词，回来查一下就好。</p>
+    <div class="words">
+      <dl class="word"><dt>苏维埃<em>政权</em></dt><dd>革命根据地自己建的政权。类比：学生自治会，规矩自己定、事务自己管。</dd></dl>
+      <dl class="word"><dt>革命根据地<em>地方</em></dt><dd>敌人暂时管不到、由自己人管理的一块地盘。类比：你们自己在教室后面划出的那块小天地。</dd></dl>
+      <dl class="word"><dt>白色恐怖<em>状态</em></dt><dd>用暴力压人的时候，报纸上不敢写、人们不敢说话。类比：教室门口站着纠察，谁出声就被记名字。</dd></dl>
+      <dl class="word"><dt>示众<em>做法</em></dt><dd>把抓到的人绑在高台上让群众看。类比：把犯错的同学拉到讲台前罚站给全班看。</dd></dl>
+      <dl class="word"><dt>优待号<em>牢房</em></dt><dd>监狱里给"重要犯人"住的好房间，条件更好是为了让人投降。类比：老师把你单独叫进办公室"谈谈"，先递颗糖。</dd></dl>
+      <dl class="word"><dt>军法处<em>机构</em></dt><dd>当时的军事法庭，管抓人、审人、判人。类比：学校里的"纪律处"。</dd></dl>
+      <dl class="word"><dt>地下党<em>组织</em></dt><dd>不能公开露面的那一部分人，靠约定好的暗号和路线互相联系。类比：传纸条时定好的暗号和座位。</dd></dl>
+      <dl class="word"><dt>秘密交通线<em>做法</em></dt><dd>危险时期秘密送信的渠道，方志敏的手稿就靠它传出去。类比：你和好朋友之间的"传纸条小路"。</dd></dl>
+      <dl class="word"><dt>知识分子<em>身份</em></dt><dd>受过较多读书教育的人。方志敏在《自述》里给自己写的就是这三个字。类比：班上那个什么书都读、但会干活的人。</dd></dl>
+      <dl class="word"><dt>暴动<em>事件</em></dt><dd>一群人突然一起动手反抗旧秩序。1928年弋阳、横峰的农民起义就是这样。类比：全班突然一起站起来反对不合理的班规。</dd></dl>
+      <dl class="word"><dt>就义<em>词语</em></dt><dd>为信念舍弃生命，是一个庄重的说法。类比：明知会摔伤，还是决定跑完全程的运动员。</dd></dl>
+      <dl class="word"><dt>统一战线<em>词语</em></dt><dd>不同的人、不同的想法，为了同一个目标暂时站到一起。类比：几个本来不对付的男生，为了赢球赛先说好一起上场。</dd></dl>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 终章 ============ -->
+<section id="finale">
+  <div class="wrap">
+    <div class="finale">
+      <div class="ball">✉️</div>
+      <h3>最后一封信</h3>
+      <p>1935年5月2日，一个被关在牢房里的人，写完了一封没有地址的信。他把它改了一遍，折好，装进大信封，在封面写上"寄送不知他名的朋友们均启"，然后放进抽屉。三个月后他被秘密处决，那封信真的寄出去了——靠四个人、一条又一条路，用了整整三年，才第一次到达读者手里。</p>
+      <div class="q">如果没有人接住它，你还会写这封信吗？</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 给家长 ============ -->
+<section id="parent">
+  <div class="wrap">
+    <div class="title"><span class="ico">👨‍👩‍👧</span><h2>给家长：这本书有重量</h2></div>
+    <div class="parent">
+      <h3>先说清楚：这本书有“重量”</h3>
+      <p>它不是一篇轻松的文章。下面这些内容确实在里面，本导读的处理方式也一并写清楚：</p>
+      <ul>
+        <li><b>就义：</b>方志敏于1935年8月6日在南昌下沙窝被秘密处决，年仅36岁。本页只写"他早已做好了死的准备"和他留下的文字，<b>不写处决过程</b>。</li>
+        <li><b>受刑与示众：</b>他入狱后遭受酷刑，还被两次押到"庆祝生擒方志敏大会"的台上示众，2月6日那次在南昌豫章公园。本页写的是这件事和他当时的态度，<b>不写受刑细节</b>。</li>
+        <li><b>家人受牵连：</b>妻子缪敏被关押，还被当作劝降的筹码；母亲和家族亲属长期受迫害，家里的房屋先后被烧毁十几次。本页点到为止，不展开。</li>
+        <li><b>原文语言强烈：</b>《可爱的中国》里对帝国主义的控诉用词很硬，还夹着对汉奸、卖国贼的激烈骂词（例如"狗彘不食的东西"）。10–12 岁的孩子读得懂意思，但<b>低龄孩子建议跳过这一段</b>。</li>
+        <li><b>课本是节选版：</b>小学语文课本里的《可爱的中国》，是从"朋友！中国是生育我们的母亲"那一段开始的，<b>不含"五个恶魔"那一部分</b>。本页按全本写，所以内容比课本多，也重一些。</li>
+      </ul>
+      <p>建议：<b>10 岁以上</b>可以自己读人物、小百科和章节地图；<b>9 岁以下建议亲子共读</b>。读到"示众""就义"那几段时，大人在旁边说一句"这是真实发生过的事"，比什么都不说要好很多。</p>
+
+      <h3 style="margin-top:18px;">三种读法，挑一种</h3>
+      <div class="route">
+        <div><b>路线 A · 兴趣优先：</b>先读"三个入口"那一节，再直接翻到第14张台阶《清贫》——一个铜板都搜不出的那个细节，最抓人。读完再回头看《可爱的中国》。</div>
+        <div><b>路线 B · 顺着读：</b>按本页顺序读完"15个台阶"，每读完四五个回来对一次六幕，看看时间线有没有接上。</div>
+        <div><b>路线 C · 只讲故事：</b>先看"三句话"和那张"手稿越狱"的图，让孩子把整件事讲给你听一遍，再看他想不想读原文。</div>
+      </div>
+
+      <h3 style="margin-top:18px;">一个可以顺手做的小练习</h3>
+      <p>读完以后，让孩子也用"一个比喻"写一段话——不用写国家，写他熟悉的一样东西：他的学校、他的家、他喜欢的一个地方。写完问一句：<b>你为什么选它来打比方？</b>这个练习能把书里的写法真正变成他自己的东西。</p>
+
+      <p style="margin-top:14px;font-size:13.6px;color:#8A7B66;">本页覆盖《可爱的中国》整本狱中文稿集：《可爱的中国》《清贫》《死！》《狱中纪实》《我从事革命斗争的略述》等，叙事止于1935年8月6日。不涉及后世的评价与教材编排，也不涉及舞台剧、电视剧的改编。本页为故事梳理与阅读辅助，不是原文节选；读原著，才是正餐。</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="stars">✦ ✦ ✦</div>
+    <p>《可爱的中国》· 小小读者导读<br>
+    方志敏 · 狱中文稿集（1935）<br>
+    为小学生重述 · 共 6 幕 / 15 个情节台阶 / 8 位人物<br>
+    <span style="font-size:12px;">本页为故事梳理与阅读辅助，非原文节选。读原著，才是正餐。</span></p>
+  </div>
+</footer>
+
+<button class="top" id="topBtn" aria-label="回到顶部">↑</button>
+
+<script>
+  var topBtn = document.getElementById('topBtn');
+  window.addEventListener('scroll', function(){
+    if (window.scrollY > 600) { topBtn.classList.add('on'); }
+    else { topBtn.classList.remove('on'); }
+  });
+  topBtn.addEventListener('click', function(){
+    window.scrollTo({top:0, behavior:'smooth'});
+  });
+
+  var first = document.querySelector('details.beat');
+  if (first) { first.open = true; }
+</script>
+</body>
+</html>
